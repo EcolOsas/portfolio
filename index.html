@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>白龍王 — Robotics, Research & Side Quests</title>
-<meta name="description" content="Personal site of 白龍王, CS Master's student at Fudan University working on vision-language-action policies for robotic manipulation.">
-<link rel="stylesheet" href="styles.css">
-<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>白龍王 — Robotics, Research &amp; Side Quests</title>
+  <meta name="description" content="Personal engineering portfolio of 白龍王 — Fudan University CS Master's student building VLA/VLM manipulation policies, magnetic wall-climbing quadrupeds, vision-guided turrets, and real robotics hardware.">
+  <link rel="stylesheet" href="styles.css">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body>
 
 <header class="site-header" id="siteHeader">
-  <a class="brand" href="#top">龍<span class="brand-dot">.</span></a>
+  <a class="brand" href="#top" aria-label="白龍王 home">龍<span class="brand-dot">.</span></a>
   <nav class="nav" aria-label="Main navigation">
     <a href="#about">About</a>
     <a href="#research">Research</a>
-    <a href="#experience">Experience</a>
-    <a href="#stack">Stack</a>
-    <a href="#life">Beyond work</a>
+    <a href="#shanghai-port">Shanghai Port</a>
+    <a href="#tel-frisbee">TEL Frisbee</a>
+    <a href="#frc-6998">FRC 6998</a>
+    <a href="#life">Side Quests</a>
     <a href="#contact" class="nav-cta">Contact</a>
   </nav>
-  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
     <span></span><span></span>
   </button>
 </header>
@@ -30,16 +31,17 @@
   <!-- HERO -->
   <section class="hero">
     <div class="hero-media">
-      <img src="assets/hero-robot.png" alt="Concept visual of a robotic arm folding paper in a laboratory">
-      <div class="hero-scrim"></div>
+      <img src="assets/media/rk60-hardware.jpg" alt="Physical RK-60 12-DOF magnetic wall-climbing quadruped robot on lab bench">
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
     </div>
     <div class="hero-inner">
       <p class="hero-eyebrow reveal">Fudan University · Shanghai</p>
       <h1 class="hero-title reveal">白龍王<span class="hero-title-dot">.</span></h1>
-      <p class="hero-subtitle reveal">CS Master's student building policies that let robots<br class="desktop-only"> handle the things that refuse to behave.</p>
-      <p class="hero-focus reveal">Vision-language-action · Robotic manipulation · Origami folding</p>
+      <p class="hero-subtitle reveal">CS Master's student &amp; mechatronics builder turning messy physics — wall-climbing quadrupeds, vision-guided launchers, and thin-sheet origami — into working hardware.</p>
+      <p class="hero-focus reveal">Vision-Language-Action · Magnetic Wall Climbing · Mechatronics</p>
       <div class="hero-actions reveal">
-        <a href="#experience" class="btn btn-solid">Explore my experience</a>
+        <a href="#shanghai-port" class="btn btn-solid">Launch 3D Robotics Labs</a>
         <a href="#contact" class="btn btn-ghost">Get in touch</a>
       </div>
     </div>
@@ -47,20 +49,32 @@
       <span class="scroll-line"></span>
       <span>Scroll</span>
     </a>
-    <p class="image-note hero-note">Concept visual · not a photograph of my work</p>
+    <p class="image-note hero-note">Real lab hardware · RK-60 12-DOF benchtop assembly</p>
   </section>
 
   <!-- AT A GLANCE -->
   <section class="glance" aria-label="At a glance">
     <div class="glance-grid">
-      <div class="glance-item reveal"><span class="glance-num">23</span><span class="glance-label">Years old</span></div>
-      <div class="glance-item reveal"><span class="glance-num">2</span><span class="glance-label">Universities · Shanghai &amp; Taiwan, China</span></div>
-      <div class="glance-item reveal"><span class="glance-num">7.5</span><span class="glance-label">IELTS · English</span></div>
-      <div class="glance-item reveal"><span class="glance-num">∞</span><span class="glance-label">Side quests started</span></div>
+      <div class="glance-item reveal">
+        <span class="glance-num">12-DOF</span>
+        <span class="glance-label">RK-60 Magnetic Wall-Climbing Quadruped · CAN-FD</span>
+      </div>
+      <div class="glance-item reveal">
+        <span class="glance-num">54.5 kg</span>
+        <span class="glance-label">TEL Vision-Guided Frisbee Turret · 20+ FPS YOLOv11n</span>
+      </div>
+      <div class="glance-item reveal">
+        <span class="glance-num">FRC 6998</span>
+        <span class="glance-label">Regional Winner · 2023 Houston Worlds Alumni Coach</span>
+      </div>
+      <div class="glance-item reveal">
+        <span class="glance-num">4</span>
+        <span class="glance-label">Languages · 繁中 · EN (IELTS 7.5) · JA (N2) · VI</span>
+      </div>
     </div>
   </section>
 
-  <!-- ABOUT -->
+  <!-- 01 ABOUT -->
   <section class="section" id="about">
     <div class="section-head reveal">
       <p class="eyebrow">01 — About</p>
@@ -68,9 +82,9 @@
     </div>
     <div class="about-grid">
       <div class="about-copy reveal">
-        <p class="lead">I'm a 23-year-old CS Master's student at Fudan University in Shanghai, with a Bachelor's in Mechanical / Opto-Mechatronics Engineering from NCU in Taiwan, China.</p>
-        <p>My research focuses on Vision-Language-Action (VLA) and VLM policies for robotic manipulation — specifically deformable objects and thin-sheet origami folding. It's the kind of problem where the physics is messy, the margins are thin, and a "simple" fold can fail in a dozen interesting ways. That's what makes it worth working on.</p>
-        <p>I move between code, hardware, and a soldering iron without much ceremony. If a project needs a model, a motor controller, or a rough CAD sketch, I'd rather build a first version than debate the perfect one.</p>
+        <p class="lead">I'm a 23-year-old CS Master's student at Fudan University (College of Intelligent Robotics and Advanced Manufacturing) in Shanghai, with a B.S. in Mechanical / Opto-Mechatronics Engineering from National Central University (Taiwan).</p>
+        <p>In July 2025, I was selected for a research lab internship at Kansai University in Japan, where I worked on trajectory optimization and mechanical redesign for serial manipulators. Back at Fudan, my graduate research focuses on Vision-Language-Action (VLA) and VLM policies for deformable objects and thin-sheet origami folding — problems where contact geometry shifts on every touch and clean textbook assumptions break immediately.</p>
+        <p>I move across SolidWorks assemblies, soldering irons, embedded SocketCAN / Modbus buses, and PyTorch training loops without treating them as separate worlds. When something needs to work on a bench, I'd rather wire a rough first version and measure where it fails than debate a clean theoretical slide deck.</p>
       </div>
       <aside class="about-aside reveal">
         <div class="aside-block">
@@ -84,14 +98,14 @@
         </div>
         <div class="aside-block">
           <h3 class="aside-title">How I work</h3>
-          <p class="aside-text">Fast iteration, big-picture brainstorming, and a high tolerance for unfinished ideas. I start a lot of ambitious side quests — some succeed, many don't, and I'm fine with that.</p>
-          <p class="aside-text">Direct and candid, no corporate fluff. Push back if an idea has technical flaws or is over-scoped — that's more useful than agreement.</p>
+          <p class="aside-text">Fast iteration, bench-first debugging, and a high tolerance for unfinished side quests. Half the things I start stay prototypes — the ones that survive teach me twice as much.</p>
+          <p class="aside-text">Direct, candid technical pushback over polite fluff. If an architecture is over-scoped or a kinematic assumption is broken, tell me straight.</p>
         </div>
       </aside>
     </div>
   </section>
 
-  <!-- RESEARCH -->
+  <!-- 02 RESEARCH -->
   <section class="section section-tint" id="research">
     <div class="section-head reveal">
       <p class="eyebrow">02 — Research</p>
@@ -99,145 +113,844 @@
     </div>
     <div class="research-layout">
       <div class="research-visual reveal">
-        <img src="assets/hero-robot.png" alt="Concept visual of precise robotic manipulation">
-        <p class="image-note">Concept visual · not a photograph of my research</p>
+        <img
+          src="assets/media/livox-lidar-top.jpg"
+          alt="Real Livox 3D LiDAR top-down point cloud scan of our robotics lab"
+          data-lightbox
+          data-caption="Real Livox 3D LiDAR top-down scan of our robotics lab (height colormap 0.45–0.75 m)."
+          loading="lazy">
+        <p class="image-note">Real Livox 3D LiDAR top-down scan of our robotics lab (height colormap 0.45–0.75 m).</p>
       </div>
       <div class="research-cards">
         <article class="research-card reveal">
           <span class="card-index">01</span>
-          <h3>VLA &amp; VLM policies</h3>
-          <p>Vision-language-action models that translate perception and instruction into robot motion.</p>
+          <h3>VLA &amp; VLM Policies</h3>
+          <p>Translating visual perception and task intent into continuous robot control — bridging high-level semantics with low-level joint execution.</p>
         </article>
         <article class="research-card reveal">
           <span class="card-index">02</span>
-          <h3>Deformable objects</h3>
-          <p>Manipulation where the object changes shape as you touch it — no fixed geometry to rely on.</p>
+          <h3>Deformable Objects</h3>
+          <p>Manipulation where geometry changes every time contact is made, forcing closed-loop visual feedback instead of open-loop rigid pose plans.</p>
         </article>
         <article class="research-card reveal">
           <span class="card-index">03</span>
-          <h3>Thin-sheet origami</h3>
-          <p>Precision folding of thin material: a tight testbed for contact, planning, and control.</p>
+          <h3>Thin-Sheet Origami Folding</h3>
+          <p>A tight testbed for contact-rich planning, creasing compliance, and closed-loop control where millimeter drift turns a fold into a crumple.</p>
+        </article>
+        <article class="research-card reveal">
+          <span class="card-index">04</span>
+          <h3>Kansai Univ. Lab Internship (2025.07)</h3>
+          <p>Optimized a 3-DOF Dynamixel XL-430 serial manipulator via Lie-group trajectory optimization (<code>serial-manipulator-optimization</code>) to draw the letter "K" continuously across a curved egg surface; redesigned mechanics in Autodesk Inventor and validated on hardware.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- EXPERIENCE -->
+  <!-- 03 FLAGSHIP ENGINEERING CHAPTERS -->
   <section class="section" id="experience">
     <div class="section-head reveal">
-      <p class="eyebrow">03 — Experience</p>
-      <h2 class="section-title">閱歷 <span class="title-en">/ Selected experiences</span></h2>
-      <p class="section-intro">Three chapters I'm putting together. Details are still being collected — placeholders are marked clearly and will be replaced with facts, not guesses.</p>
+      <p class="eyebrow">03 — Built &amp; Deployed</p>
+      <h2 class="section-title">閱歷 <span class="title-en">/ Robotics Engineering Deep Dives</span></h2>
+      <p class="section-intro">Three physical hardware systems spanning high school FRC, undergraduate competition &amp; capstone, and Fudan graduate lab work — complete with live kinematic simulations, real CAD meshes, benchtop videos, and verified test benchmarks.</p>
     </div>
 
-    <article class="experience-row reveal">
-      <div class="experience-text">
-        <p class="exp-tag">Shanghai · Port</p>
-        <h3>上海港</h3>
-        <p class="exp-placeholder">Story in progress. Add the project or competition name, your role, dates, and what you delivered.</p>
-        <ul class="exp-prompt">
-          <li>What was the challenge or brief?</li>
-          <li>What did you personally build or decide?</li>
-          <li>What was the outcome — a result, a demo, a lesson?</li>
-        </ul>
+    <!-- CHAPTER 01: SHANGHAI PORT RK-60 -->
+    <article class="chapter reveal" id="shanghai-port">
+      <div class="chapter-head">
+        <p class="chapter-kicker">CHAPTER 01 · SHANGHAI PORT &amp; FUDAN LAB · 2026</p>
+        <h3 class="chapter-title">上海港磁吸爬壁機器人 — RK-60 Quadruped</h3>
+        <p class="chapter-lead">
+          12-DOF magnetic wall-climbing quadruped built on <strong>12× RealMan WHJ60</strong> harmonic drives (<code>23.0 V</code>), dual SocketCAN FD (<code>can2</code>/<code>can3</code>, <code>1M/5M</code>) on <strong>NVIDIA Jetson AGX Orin</strong>, and <strong>4× LS-P80/38</strong> switchable electromagnets via Waveshare Modbus RTU RS485. Diagnosed and resolved the physical <code>±90°</code> hip-pitch mechanical hard stop (refactoring the legacy <code>111.6°</code> V5 stance into verified <code>ready_2.2.2</code> with <code>0.000 mm</code> FK check), engineered a fail-safe <strong>3-of-4 magnetic hold interlock</strong> (E-Stop freezes actuators without ever demagnetizing), extended Virtual Equivalent Parallel Mechanism (<strong>VEPM</strong>) quasi-static planning to arm-carrying wall climbs <em>(Solver &amp; Sim Verified; Full Wall Hardware Protocol In Progress)</em>, and validated both 12-DOF synchronized control (<code>0.095°</code> RMS) and <code>ACT-Lite</code> obstacle-clearing imitation learning (<code>100%</code> nominal / <code>90%</code> @20 mm OOD / <code>0%</code> collisions).
+        </p>
       </div>
-      <div class="experience-media">
-        <img src="assets/shanghai-port.png" alt="Concept visual of a container port at golden hour">
-        <p class="image-note">Concept visual · not a photograph of the actual event</p>
+
+      <div class="spec-strip" aria-label="RK-60 key specifications">
+        <div class="spec-item"><span class="spec-val">12× WHJ60</span><span class="spec-label">Harmonic Drives · 23V</span></div>
+        <div class="spec-item"><span class="spec-val">Jetson AGX Orin</span><span class="spec-label">Dual CAN-FD 1M/5M</span></div>
+        <div class="spec-item"><span class="spec-val">4× LS-P80/38</span><span class="spec-label">Modbus 3-of-4 Lock</span></div>
+        <div class="spec-item"><span class="spec-val">0.0565°</span><span class="spec-label">4-Leg Sync Diff</span></div>
+        <div class="spec-item"><span class="spec-val">40 ms</span><span class="spec-label">Fault-Halt Latency</span></div>
+        <div class="spec-item"><span class="spec-val">ACT-Lite 100%</span><span class="spec-label">0% Collision @20mm OOD</span></div>
+      </div>
+
+      <div class="workbench" data-workbench="rk60">
+        <div class="wb-tabs" role="tablist" aria-label="RK-60 interactive views">
+          <button class="wb-tab active" type="button" role="tab" aria-selected="true" data-tab="twin">Live 3D Gait Twin</button>
+          <button class="wb-tab" type="button" role="tab" aria-selected="false" data-tab="hardware">Hardware, Hotspots &amp; Real Videos</button>
+          <button class="wb-tab" type="button" role="tab" aria-selected="false" data-tab="benchmarks">VEPM, Control &amp; IL Benchmarks</button>
+          <button class="wb-tab" type="button" role="tab" aria-selected="false" data-tab="arch">CAN-FD &amp; Modbus Safety Architecture</button>
+        </div>
+
+        <!-- TAB 1: LIVE 3D GAIT TWIN -->
+        <div class="wb-panel active" role="tabpanel" data-panel="twin">
+          <div class="lab-grid">
+            <div class="lab-viewport">
+              <canvas id="rk60Canvas" aria-label="Interactive 3D RK-60 quadruped kinematic twin"></canvas>
+              <div class="lab-hud-top">
+                <span class="hud-chip" id="rk60Phase">PHASE: READY</span>
+                <span class="hud-chip" id="rk60Time">t = 0.00 s</span>
+                <span class="hud-chip hud-ok" id="rk60Interlock">LOCK: 4/4 MAG</span>
+              </div>
+              <div class="lab-hud-bottom">
+                <span class="hud-hint">Drag to orbit · Scroll to zoom</span>
+                <div class="hud-actions">
+                  <button class="hud-btn rk60-cam-btn active" type="button" data-cam="iso">ISO</button>
+                  <button class="hud-btn rk60-cam-btn" type="button" data-cam="side">SIDE</button>
+                  <button class="hud-btn rk60-cam-btn" type="button" data-cam="top">TOP</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="ctrl-group">
+                <span class="ctrl-label">Gait Direction (VEPM Quasi-Static Crawl)</span>
+                <div class="cmd-grid">
+                  <button class="ctrl-btn rk60-cmd-btn" type="button" data-cmd="Q" title="Yaw Left">Q ↺</button>
+                  <button class="ctrl-btn rk60-cmd-btn active" type="button" data-cmd="W" title="Forward Crawl">W ↑</button>
+                  <button class="ctrl-btn rk60-cmd-btn" type="button" data-cmd="E" title="Yaw Right">E ↻</button>
+                  <button class="ctrl-btn rk60-cmd-btn" type="button" data-cmd="A" title="Strafe Left">A ←</button>
+                  <button class="ctrl-btn rk60-cmd-btn" type="button" data-cmd="S" title="Backward Crawl">S ↓</button>
+                  <button class="ctrl-btn rk60-cmd-btn" type="button" data-cmd="D" title="Strafe Right">D →</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Cycle Playback &amp; Timeline</span>
+                <div class="ctrl-row">
+                  <button class="ctrl-btn" id="rk60PlayBtn" type="button">Pause</button>
+                  <button class="ctrl-btn" id="rk60SpeedBtn" type="button">1.0×</button>
+                </div>
+                <input type="range" id="rk60Scrub" class="ctrl-range" min="0" max="1" step="0.002" value="0" aria-label="Scrub RK-60 gait cycle">
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Climbing Surface Pitch</span>
+                <button class="ctrl-btn ctrl-btn-wide" id="rk60WallToggle" type="button">0° Flat Floor → 90° Steel Wall</button>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Magnetic Foot Lock (3-of-4 Interlock)</span>
+                <div class="mag-grid">
+                  <div class="mag-pill locked" data-leg="FL"><span class="mag-dot"></span>FL · CH1</div>
+                  <div class="mag-pill locked" data-leg="FR"><span class="mag-dot"></span>FR · CH2</div>
+                  <div class="mag-pill locked" data-leg="RL"><span class="mag-dot"></span>RL · CH3</div>
+                  <div class="mag-pill locked" data-leg="RR"><span class="mag-dot"></span>RR · CH4</div>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Live 12-Joint Telemetry (α / β / γ deg)</span>
+                <div class="telemetry-box" id="rk60Telemetry">Initializing RK-60 kinematic twin…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: HARDWARE HOTSPOTS & REAL VIDEOS -->
+        <div class="wb-panel" role="tabpanel" data-panel="hardware">
+          <div class="hotspot-layout">
+            <div class="hotspot-stage">
+              <img
+                src="assets/media/rk60-hardware.jpg"
+                alt="RK-60 12-DOF benchtop quadruped hardware with interactive subsystem hotspots"
+                data-lightbox
+                data-caption="Physical RK-60 12-DOF benchtop assembly: 12× RealMan WHJ60 harmonic drives, 3K carbon-fiber leg links, and passive-ankle LS-P80/38 magnetic feet."
+                loading="lazy">
+              <button
+                class="hotspot-pin active"
+                type="button"
+                style="left: 21%; top: 65%;"
+                aria-pressed="true"
+                aria-label="Inspect pin 1: 12x RealMan WHJ60 Harmonic Drives"
+                data-pin="1"
+                data-title="12× RealMan WHJ60 Harmonic Drives"
+                data-detail="3-DOF per leg (Yaw α, Pitch β, Knee γ), 23.0 V bus, 30/60/60 N·m rated, 12/12 online at 27–35 °C with 0 errors.">1</button>
+              <button
+                class="hotspot-pin"
+                type="button"
+                style="left: 60%; top: 55%;"
+                aria-pressed="false"
+                aria-label="Inspect pin 2: 3K Carbon-Fiber Leg Links"
+                data-pin="2"
+                data-title="3K Carbon-Fiber Leg Links (L2 = 281.0 mm)"
+                data-detail="Rigid Z-X-X serial chain verified against 623-solid STEP CAD (L1=93.4 mm, L2=281.0 mm, L3=292.5 mm magnet / 250.0 mm ground foot).">2</button>
+              <button
+                class="hotspot-pin"
+                type="button"
+                style="left: 75%; top: 14%;"
+                aria-pressed="false"
+                aria-label="Inspect pin 3: Blue-Spring Passive-Ankle Magnetic Feet"
+                data-pin="3"
+                data-title="Blue-Spring Passive-Ankle Magnetic Feet"
+                data-detail="LS-P80/38 Ø80 mm switchable electromagnets (236.3 N bench adhesion, μ=0.468) with 45° passive spherical bearing &amp; 3-of-4 Modbus interlock.">3</button>
+              <button
+                class="hotspot-pin"
+                type="button"
+                style="left: 44%; top: 66%;"
+                aria-pressed="false"
+                aria-label="Inspect pin 4: Dual SocketCAN FD and Power Distribution"
+                data-pin="4"
+                data-title="Dual SocketCAN FD &amp; Power Distribution"
+                data-detail="can2 (Left: FL 1–3, RL 4–6) + can3 (Right: FR 1–3, RR 4–6) @ 1M/5M on Jetson AGX Orin; E-Stop halts motors without ever dropping magnet power.">4</button>
+            </div>
+
+            <aside class="hotspot-card" id="rk60HotspotCard" aria-live="polite">
+              <span class="hotspot-badge" id="rk60HotspotIndex">SUBSYSTEM 01 / 04</span>
+              <h4 class="hotspot-title" id="rk60HotspotTitle">12× RealMan WHJ60 Harmonic Drives</h4>
+              <p class="hotspot-detail" id="rk60HotspotDetail">3-DOF per leg (Yaw α, Pitch β, Knee γ), 23.0 V bus, 30/60/60 N·m rated, 12/12 online at 27–35 °C with 0 errors.</p>
+              <p class="hotspot-hint">Click any numbered pin on the real hardware photo to inspect each subsystem.</p>
+              <button
+                class="ctrl-btn hotspot-zoom-btn"
+                type="button"
+                data-zoom-src="assets/media/rk60-hardware.jpg"
+                data-zoom-caption="Physical RK-60 12-DOF benchtop assembly: 12× RealMan WHJ60 harmonic drives, 3K carbon-fiber leg links, and passive-ankle LS-P80/38 magnetic feet.">
+                Open full-res photo ↗
+              </button>
+            </aside>
+          </div>
+
+          <div class="media-grid">
+            <figure class="video-card">
+              <video controls playsinline preload="metadata" poster="assets/videos/rk60-control-poster.jpg">
+                <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
+              </video>
+              <figcaption>Real 14.5 s 12-DOF RK-60 synchronized benchtop position-control test (50 Hz SocketCAN FD).</figcaption>
+            </figure>
+
+            <figure class="video-card">
+              <video controls playsinline preload="metadata" poster="assets/videos/rk60-il-poster.jpg">
+                <source src="assets/videos/rk60-il-deploy.mp4" type="video/mp4">
+              </video>
+              <figcaption>26 s PyTorch imitation learning deployment comparing BC-MLP vs DAgger vs ACT-Lite under 15 mm OOD noise.</figcaption>
+            </figure>
+
+            <figure class="media-card">
+              <img
+                src="assets/media/rk60-hw1-keyframes.jpg"
+                alt="Six-frame RK-60 benchtop trajectory keyframe sheet from 0.0 s to 13.8 s"
+                data-lightbox
+                data-caption="6-frame real benchtop trajectory keyframe sheet (0.0 s → 13.8 s) validating 12-DOF tracking."
+                loading="lazy">
+              <figcaption>6-frame real benchtop trajectory keyframe sheet (0.0 s → 13.8 s).</figcaption>
+            </figure>
+
+            <figure class="media-card">
+              <img
+                src="assets/media/rk60-hw2-deploy.jpg"
+                alt="Imitation learning deployment and three-policy OOD comparison panels"
+                data-lightbox
+                data-caption="Imitation learning deployment &amp; 3-policy OOD comparison panels (BC-MLP, DAgger, ACT-Lite)."
+                loading="lazy">
+              <figcaption>Imitation learning deployment &amp; 3-policy OOD comparison panels.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- TAB 3: BENCHMARKS -->
+        <div class="wb-panel" role="tabpanel" data-panel="benchmarks">
+          <div class="bench-tabs" role="tablist" aria-label="RK-60 benchmark categories">
+            <button class="bench-tab active" type="button" role="tab" aria-selected="true" data-bench="hw2">Imitation Learning OOD</button>
+            <button class="bench-tab" type="button" role="tab" aria-selected="false" data-bench="vepm">VEPM Wall Planning</button>
+            <button class="bench-tab" type="button" role="tab" aria-selected="false" data-bench="hw1">HW1 12-DOF Control &amp; Safety</button>
+          </div>
+
+          <div class="bench-panel active" data-bench-panel="hw2">
+            <div class="bench-toolbar">
+              <label for="hw2OodSlider">OOD Perturbation Level: <strong id="hw2OodValue">0 mm (Nominal)</strong></label>
+              <input type="range" id="hw2OodSlider" class="ctrl-range" min="0" max="4" step="1" value="0">
+            </div>
+            <div class="bench-chart" id="hw2Chart"></div>
+          </div>
+
+          <div class="bench-panel" data-bench-panel="vepm">
+            <div class="bench-status">
+              <span class="badge-honest">Solver &amp; Sim Verified · Full Wall Hardware Protocol In Progress</span>
+            </div>
+            <div class="bench-chart" id="vepmChart"></div>
+          </div>
+
+          <div class="bench-panel" data-bench-panel="hw1">
+            <div class="bench-chart" id="hw1Chart"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: CAN-FD & MODBUS SAFETY ARCHITECTURE -->
+        <div class="wb-panel" role="tabpanel" data-panel="arch">
+          <div class="svg-arch-wrap">
+            <svg viewBox="0 0 920 380" role="img" aria-label="RK-60 dual SocketCAN FD and Modbus RTU safety interlock architecture">
+              <defs>
+                <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+                </pattern>
+                <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                </marker>
+                <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+                </marker>
+                <marker id="arrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+                </marker>
+              </defs>
+
+              <rect x="0" y="0" width="920" height="380" rx="10" fill="#0d131a"/>
+              <rect x="0" y="0" width="920" height="380" rx="10" fill="url(#archGrid)"/>
+
+              <!-- Node 1: Windows Operator Station -->
+              <g>
+                <rect x="24" y="106" width="188" height="124" rx="8" fill="#151f2b" stroke="#334155" stroke-width="1.5"/>
+                <text x="38" y="129" fill="#94a3b8" font-size="10" font-family="ui-monospace, Consolas, monospace" letter-spacing="1.2">OPERATOR HOST</text>
+                <text x="38" y="152" fill="#f8fafc" font-size="14" font-weight="700" font-family="system-ui, sans-serif">Real Robot Studio v4</text>
+                <text x="38" y="174" fill="#cbd5e1" font-size="11.5" font-family="system-ui, sans-serif">Windows · Xbox XInput</text>
+                <text x="38" y="192" fill="#cbd5e1" font-size="11.5" font-family="system-ui, sans-serif">Dual-Confirm Teleop</text>
+                <rect x="38" y="203" width="142" height="18" rx="4" fill="rgba(56,189,248,0.14)" stroke="rgba(56,189,248,0.4)"/>
+                <text x="46" y="216" fill="#7dd3fc" font-size="10.5" font-family="ui-monospace, Consolas, monospace">Live 12-DOF Telemetry</text>
+              </g>
+
+              <!-- Arrow: Studio -> Orin -->
+              <line x1="212" y1="168" x2="274" y2="168" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)" marker-start="url(#arrowCyan)"/>
+              <text x="243" y="152" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="ui-monospace, Consolas, monospace">SSH / JSON</text>
+              <text x="243" y="185" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="ui-monospace, Consolas, monospace">50 Hz</text>
+
+              <!-- Node 2: Jetson AGX Orin -->
+              <g>
+                <rect x="280" y="84" width="204" height="168" rx="8" fill="#162230" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="296" y="108" fill="#38bdf8" font-size="10" font-family="ui-monospace, Consolas, monospace" letter-spacing="1.2">ONBOARD COMPUTE</text>
+                <text x="296" y="131" fill="#f8fafc" font-size="14.5" font-weight="700" font-family="system-ui, sans-serif">NVIDIA Jetson AGX Orin</text>
+                <text x="296" y="153" fill="#e2e8f0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">bridge.py · Real-Time Loop</text>
+                <line x1="296" y1="165" x2="468" y2="165" stroke="rgba(148,163,184,0.2)"/>
+                <text x="296" y="185" fill="#cbd5e1" font-size="11" font-family="system-ui, sans-serif">• FK / IK &amp; ±90° Hard-Stop Guard</text>
+                <text x="296" y="203" fill="#cbd5e1" font-size="11" font-family="system-ui, sans-serif">• 40 ms Fault-Halt Watchdog</text>
+                <text x="296" y="221" fill="#6ee7b7" font-size="11" font-family="system-ui, sans-serif">• 3-of-4 Magnet Readback Gate</text>
+                <text x="296" y="239" fill="#fcd34d" font-size="11" font-family="system-ui, sans-serif">• E-Stop: Motor Freeze Only</text>
+              </g>
+
+              <!-- Branching Bus Connectors -->
+              <!-- Top Bus: can2 -->
+              <path d="M 484 120 L 522 120 L 522 62 L 566 62" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+              <text x="528" y="53" fill="#7dd3fc" font-size="10" font-family="ui-monospace, Consolas, monospace">can2 · 1M/5M</text>
+
+              <!-- Middle Bus: can3 -->
+              <line x1="484" y1="168" x2="566" y2="168" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+              <text x="525" y="159" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="ui-monospace, Consolas, monospace">can3 · 1M/5M</text>
+
+              <!-- Bottom Bus: RS485 Modbus -->
+              <path d="M 484 216 L 522 216 L 522 268 L 566 268" fill="none" stroke="#10b981" stroke-width="2" marker-end="url(#arrowMint)"/>
+              <text x="528" y="286" fill="#6ee7b7" font-size="10" font-family="ui-monospace, Consolas, monospace">RS485 · 9600</text>
+
+              <!-- Bus 1 Box: Left Legs -->
+              <g>
+                <rect x="572" y="22" width="324" height="80" rx="8" fill="#151f2b" stroke="#334155" stroke-width="1.4"/>
+                <text x="588" y="44" fill="#38bdf8" font-size="10.5" font-family="ui-monospace, Consolas, monospace">SOCKETCAN FD · can2 (LEFT BUS · 23.0 V)</text>
+                <text x="588" y="66" fill="#f8fafc" font-size="13.5" font-weight="700" font-family="system-ui, sans-serif">Left Legs — 6× RealMan WHJ60</text>
+                <text x="588" y="86" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace, Consolas, monospace">FL (IDs 1–3: α,β,γ)  ·  RL (IDs 4–6: α,β,γ)</text>
+              </g>
+
+              <!-- Bus 2 Box: Right Legs -->
+              <g>
+                <rect x="572" y="128" width="324" height="80" rx="8" fill="#151f2b" stroke="#334155" stroke-width="1.4"/>
+                <text x="588" y="150" fill="#38bdf8" font-size="10.5" font-family="ui-monospace, Consolas, monospace">SOCKETCAN FD · can3 (RIGHT BUS · 23.0 V)</text>
+                <text x="588" y="172" fill="#f8fafc" font-size="13.5" font-weight="700" font-family="system-ui, sans-serif">Right Legs — 6× RealMan WHJ60</text>
+                <text x="588" y="192" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace, Consolas, monospace">FR (IDs 1–3: α,β,γ)  ·  RR (IDs 4–6: α,β,γ)</text>
+              </g>
+
+              <!-- Bus 3 Box: Modbus Relay + Magnets -->
+              <g>
+                <rect x="572" y="226" width="324" height="86" rx="8" fill="#11241f" stroke="#10b981" stroke-width="1.5"/>
+                <text x="588" y="247" fill="#34d399" font-size="10.5" font-family="ui-monospace, Consolas, monospace">MODBUS RTU · /dev/ttyXRUSB1</text>
+                <text x="588" y="268" fill="#f8fafc" font-size="13.5" font-weight="700" font-family="system-ui, sans-serif">Waveshare Relay V3 → 4× LS-P80/38</text>
+                <text x="588" y="287" fill="#a7f3d0" font-size="11" font-family="ui-monospace, Consolas, monospace">CH1=FL · CH2=FR · CH3=RL · CH4=RR</text>
+                <text x="588" y="303" fill="#94a3b8" font-size="10.5" font-family="system-ui, sans-serif">Switchable Ø80 mm electromagnets · 236.3 N bench hold</text>
+              </g>
+
+              <!-- Safety Callout Strip (Bottom) -->
+              <g>
+                <rect x="24" y="328" width="430" height="36" rx="6" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.2"/>
+                <text x="38" y="350" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">3-OF-4 READBACK INTERLOCK:</text>
+                <text x="234" y="350" fill="#d1fae5" font-size="11" font-family="system-ui, sans-serif">Refuses foot release unless ≥3 coils read ON</text>
+              </g>
+
+              <g>
+                <rect x="468" y="328" width="428" height="36" rx="6" fill="rgba(245,158,11,0.13)" stroke="#f59e0b" stroke-width="1.2"/>
+                <text x="482" y="350" fill="#fcd34d" font-size="11.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">E-STOP NEVER DEMAGNETIZES:</text>
+                <text x="676" y="350" fill="#fef3c7" font-size="11" font-family="system-ui, sans-serif">Halts 12 drives in 40 ms; holds wall lock</text>
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
     </article>
 
-    <article class="experience-row experience-row-reverse reveal">
-      <div class="experience-text">
-        <p class="exp-tag">Competition · Documentation</p>
-        <h3>文件的競賽</h3>
-        <p class="exp-placeholder">Details to be confirmed. I've left the original name exactly as you wrote it — tell me the official title and I'll correct it.</p>
-        <ul class="exp-prompt">
-          <li>Official competition name and year?</li>
-          <li>Team size and your responsibility?</li>
-          <li>Did you win anything, or is participation the point?</li>
-        </ul>
+    <!-- CHAPTER 02: TEL FRISBEE TURRET & NCU CAPSTONE -->
+    <article class="chapter reveal" id="tel-frisbee">
+      <div class="chapter-head">
+        <p class="chapter-kicker">CHAPTER 02 · 2024 TEL ROBOT COMBAT &amp; NCU CAPSTONE · 2024–2026</p>
+        <h3 class="chapter-title">東京威力科創機器人大賽 — 54.5 kg Frisbee Turret → Autonomous Tracker</h3>
+        <p class="chapter-lead">
+          Team Captain of <strong>Central D</strong> (National Central University ME), winning the <strong>2024 TEL Robot Combat National Finals Finalist Award (全國大賽入圍獎)</strong>. Built a <code>60 × 61 × 86 cm</code>, <code>54.5 kg</code> omnidirectional frisbee-launching tank on an FRC-grade <strong>RoboRIO + PDH + Falcon 500 / REV NEO + WPILib Java</strong> stack: 4× Mecanum drives (25:50 gearboxes + 18:36 belts), a <strong>360° Yaw turret</strong> on a 1:5 acrylic gear ring, <strong>30° Pitch</strong> dual-MG995 servo linkage, a central <strong>10-disc magazine lifted by dual SFU1605-400 ball screws</strong>, and a curved-track jelly-wheel flywheel shooter. Because turret-mounted vision wasn't finished by contest day, I carried the robot into my <strong>2025–2026 NCU Graduation Capstone</strong>, adding a <strong>Raspberry Pi 5 running YOLOv11n (<code>20+ FPS</code>, <code>~50 ms</code>)</strong> piped over <strong>NetworkTables</strong> to a refactored Command-Based Java PID loop (<code>TrackHumanCommand</code>, real-machine tuned <code>Kp = 0.006</code>) — evolving the launcher into an interactive human-following / anti-sarcopenia rehab prototype.
+        </p>
       </div>
-      <div class="experience-media">
-        <img src="assets/sidequests.png" alt="Concept visual of sketches and prototypes on a desk">
-        <p class="image-note">Concept visual · not a photograph of the actual competition</p>
+
+      <div class="spec-strip" aria-label="TEL frisbee turret specifications">
+        <div class="spec-item"><span class="spec-val">National Finalist</span><span class="spec-label">2024 TEL Robot Combat</span></div>
+        <div class="spec-item"><span class="spec-val">54.5 kg</span><span class="spec-label">60×61×86 cm Mecanum</span></div>
+        <div class="spec-item"><span class="spec-val">360° / 30°</span><span class="spec-label">Yaw Ring · Pitch Linkage</span></div>
+        <div class="spec-item"><span class="spec-val">10 Discs</span><span class="spec-label">Dual SFU1605 Ball Screws</span></div>
+        <div class="spec-item"><span class="spec-val">20+ FPS</span><span class="spec-label">RPi 5 · YOLOv11n</span></div>
+        <div class="spec-item"><span class="spec-val">Kp = 0.006</span><span class="spec-label">NetworkTables PID Lock</span></div>
+      </div>
+
+      <div class="workbench" data-workbench="tel">
+        <div class="wb-tabs" role="tablist" aria-label="TEL frisbee robot interactive views">
+          <button class="wb-tab active" type="button" role="tab" aria-selected="true" data-tab="media">Real Videos, Hardware &amp; Award</button>
+          <button class="wb-tab" type="button" role="tab" aria-selected="false" data-tab="cad">Interactive 3D CAD Part Inspector</button>
+          <button class="wb-tab" type="button" role="tab" aria-selected="false" data-tab="pid">YOLO + PID Turret Sandbox</button>
+        </div>
+
+        <!-- TAB 1: REAL VIDEOS, HARDWARE & AWARD -->
+        <div class="wb-panel active" role="tabpanel" data-panel="media">
+          <div class="media-grid">
+            <figure class="video-card">
+              <video controls playsinline preload="metadata" poster="assets/videos/tel-turret-poster.jpg">
+                <source src="assets/videos/tel-turret-demo.mp4" type="video/mp4">
+              </video>
+              <figcaption>Live benchtop test of the 360° turret, feeder pusher &amp; flywheel module (Team Central D).</figcaption>
+            </figure>
+
+            <figure class="video-card">
+              <video controls playsinline preload="metadata" poster="assets/videos/tel-pid-poster.jpg">
+                <source src="assets/videos/tel-pid-tracking.mp4" type="video/mp4">
+              </video>
+              <figcaption>Real-machine closed-loop PID human tracking on the 54.5 kg Mecanum chassis.</figcaption>
+            </figure>
+
+            <figure class="video-card">
+              <video controls playsinline preload="metadata" poster="assets/videos/tel-vision-poster.jpg">
+                <source src="assets/videos/tel-vision-follow.mp4" type="video/mp4">
+              </video>
+              <figcaption>Split-screen robot motion + live Raspberry Pi 5 YOLOv11n bounding-box lock (22+ FPS).</figcaption>
+            </figure>
+
+            <figure class="media-card portrait">
+              <img
+                src="assets/media/tel-robot-full.jpg"
+                alt="Full assembled Central D 54.5 kg frisbee launcher robot"
+                data-lightbox
+                data-caption="Full assembled Central D frisbee launcher (60×61×86 cm, 54.5 kg)."
+                loading="lazy">
+              <figcaption>Full assembled Central D frisbee launcher (60×61×86 cm).</figcaption>
+            </figure>
+
+            <figure class="media-card contain">
+              <img
+                src="assets/media/tel-cad-full.jpg"
+                alt="SolidWorks full isometric assembly CAD of the turret, ball-screw magazine, and Mecanum base"
+                data-lightbox
+                data-caption="SolidWorks full isometric assembly CAD of the turret, dual SFU1605 ball-screw magazine, and Mecanum base."
+                loading="lazy">
+              <figcaption>SolidWorks full isometric assembly CAD of the turret, ball-screw magazine, and Mecanum base.</figcaption>
+            </figure>
+
+            <figure class="media-card">
+              <img
+                src="assets/media/tel-turret-real.jpg"
+                alt="Top-down photo of laser-cut CENTRAL D hexagonal turret, 1:5 gear ring, and feeder track"
+                data-lightbox
+                data-caption="Top-down view of the laser-cut CENTRAL D hexagonal turret, 1:5 acrylic gear ring, and curved feeder track."
+                loading="lazy">
+              <figcaption>Top-down view of the laser-cut CENTRAL D hexagonal turret, 1:5 gear ring, and feeder track.</figcaption>
+            </figure>
+
+            <figure class="media-card portrait">
+              <img
+                src="assets/media/tel-wiring-rear.jpg"
+                alt="Rear acrylic electrical panel with NI RoboRIO, PDH, Wi-Fi AP, and dual 12V batteries"
+                data-lightbox
+                data-caption="Rear acrylic electrical panel: NI RoboRIO, Power Distribution Hub (PDH), Wi-Fi AP, and dual 12V batteries."
+                loading="lazy">
+              <figcaption>Rear acrylic electrical panel: NI RoboRIO, PDH, Wi-Fi AP, and dual 12V batteries.</figcaption>
+            </figure>
+
+            <figure class="media-card">
+              <img
+                src="assets/media/tel-yolo-vision.jpg"
+                alt="YOLOv11n largest-box human lock streaming target offset over NetworkTables"
+                data-lightbox
+                data-caption="Single-target largest-box YOLOv11n lock streaming target_offset_x/y over NetworkTables to RoboRIO."
+                loading="lazy">
+              <figcaption>Single-target largest-box YOLOv11n lock streaming <code>target_offset_x/y</code> to RoboRIO.</figcaption>
+            </figure>
+
+            <figure class="media-card contain">
+              <img
+                src="assets/media/tel-award.jpg"
+                alt="2024 TEL Robot Combat National Finals Finalist Award certificate for Team Central D"
+                data-lightbox
+                data-caption="2024 TEL Robot Combat National Finals Finalist Award certificate (Team Central D)."
+                loading="lazy">
+              <figcaption>2024 TEL Robot Combat National Finals Finalist Award certificate (Team Central D).</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- TAB 2: INTERACTIVE 3D CAD PART INSPECTOR -->
+        <div class="wb-panel" role="tabpanel" data-panel="cad">
+          <div class="lab-grid">
+            <div class="lab-viewport">
+              <canvas id="cadCanvas" aria-label="Interactive 3D CAD part inspector"></canvas>
+              <div class="lab-hud-top">
+                <span class="hud-chip" id="cadPartTitle">FRISBEE FEEDER</span>
+                <span class="hud-chip" id="cadDims">—</span>
+                <span class="hud-chip" id="cadTris">— tris</span>
+              </div>
+              <div class="lab-hud-bottom">
+                <span class="hud-hint">Drag to orbit · Scroll to zoom</span>
+                <div class="hud-actions">
+                  <button class="hud-btn" id="cadResetBtn" type="button">Reset View</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="ctrl-group">
+                <span class="ctrl-label">Real Exported CAD Meshes (SolidWorks / STEP)</span>
+                <div class="part-list">
+                  <button class="ctrl-btn cad-part-btn active" type="button" data-part="frisbee_feeder">Frisbee Feeder Track</button>
+                  <button class="ctrl-btn cad-part-btn" type="button" data-part="cannon_aim_hold">Cannon Aim Hold Bracket</button>
+                  <button class="ctrl-btn cad-part-btn" type="button" data-part="elevation_servo">Elevation Pitch Linkage</button>
+                  <button class="ctrl-btn cad-part-btn" type="button" data-part="servo_holder">MG995 Servo Holder</button>
+                  <button class="ctrl-btn cad-part-btn" type="button" data-part="rk60_foot">RK-60 Magnetic Foot Assembly</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Viewport Shading</span>
+                <div class="ctrl-row">
+                  <button class="ctrl-btn cad-mode-btn active" type="button" data-mode="solid">Solid</button>
+                  <button class="ctrl-btn cad-mode-btn" type="button" data-mode="wire">Wireframe</button>
+                  <button class="ctrl-btn cad-mode-btn" type="button" data-mode="xray">X-Ray</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Part Engineering Notes</span>
+                <div class="telemetry-box" id="cadPartMeta">Loading CAD mesh metadata…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: YOLO + PID TURRET SANDBOX -->
+        <div class="wb-panel" role="tabpanel" data-panel="pid">
+          <div class="lab-grid">
+            <div class="lab-viewport">
+              <canvas id="pidCanvas" aria-label="Interactive YOLO and PID turret tracking sandbox"></canvas>
+              <div class="lab-hud-top">
+                <span class="hud-chip" id="pidErrorVal">ERR: 0 px</span>
+                <span class="hud-chip" id="pidYawVal">YAW: 0.0°</span>
+                <span class="hud-chip hud-ok" id="pidStatus">LOCKED</span>
+              </div>
+              <div class="lab-hud-bottom">
+                <span class="hud-hint">Drag target inside camera FOV or toggle Auto-Run</span>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="ctrl-group">
+                <span class="ctrl-label">Controller Presets &amp; Target</span>
+                <div class="ctrl-row">
+                  <button class="ctrl-btn" id="pidPresetReal" type="button">Real Tuned Kp=0.006</button>
+                  <button class="ctrl-btn" id="pidPresetOsc" type="button">Underdamped</button>
+                </div>
+                <button class="ctrl-btn ctrl-btn-wide" id="autoMoveTargetBtn" type="button">Toggle Runner</button>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">NetworkTables Yaw PID Gains</span>
+                <div class="slider-row">
+                  <label for="pidKp">Kp <strong id="pidKpVal">0.0060</strong></label>
+                  <input type="range" id="pidKp" class="ctrl-range" min="0.001" max="0.015" step="0.0005" value="0.006">
+                </div>
+                <div class="slider-row">
+                  <label for="pidKi">Ki <strong id="pidKiVal">0.0000</strong></label>
+                  <input type="range" id="pidKi" class="ctrl-range" min="0" max="0.002" step="0.0001" value="0">
+                </div>
+                <div class="slider-row">
+                  <label for="pidKd">Kd <strong id="pidKdVal">0.0000</strong></label>
+                  <input type="range" id="pidKd" class="ctrl-range" min="0" max="0.004" step="0.0002" value="0">
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Pitch &amp; Flywheel Ballistics</span>
+                <div class="slider-row">
+                  <label for="turretPitch">Pitch Angle <strong id="turretPitchVal">15°</strong></label>
+                  <input type="range" id="turretPitch" class="ctrl-range" min="0" max="30" step="1" value="15">
+                </div>
+                <div class="ctrl-row">
+                  <button class="ctrl-btn flywheel-btn" type="button" data-preset="70">70%</button>
+                  <button class="ctrl-btn flywheel-btn active" type="button" data-preset="80">80%</button>
+                  <button class="ctrl-btn flywheel-btn" type="button" data-preset="90">90%</button>
+                </div>
+                <button class="ctrl-btn ctrl-btn-wide btn-fire" id="fireFrisbeeBtn" type="button">Fire Frisbee ↗</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </article>
 
-    <article class="experience-row reveal">
-      <div class="experience-text">
-        <p class="exp-tag">FIRST Robotics Competition</p>
-        <h3>FRC 經歷</h3>
-        <p class="exp-placeholder">FRC is a good fit for this site — it's engineering under a clock. Once you find the records, I'll fill in team, season, role, and results.</p>
-        <ul class="exp-prompt">
-          <li>Which team and which season(s)?</li>
-          <li>Were you on controls, mechanical, programming, or strategy?</li>
-          <li>Any events, awards, or a robot you're proud of?</li>
-        </ul>
+    <!-- CHAPTER 03: FRC TEAM 6998 UNIPARDS -->
+    <article class="chapter reveal" id="frc-6998">
+      <div class="chapter-head">
+        <p class="chapter-kicker">CHAPTER 03 · FIRST ROBOTICS COMPETITION · 2020–2023</p>
+        <h3 class="chapter-title">FRC Team 6998 Unipards — From Drivetrain Lead to Houston Worlds Coach</h3>
+        <p class="chapter-lead">
+          Where the robotics thread started at National Nanke International Experimental High School (NNKIEH, Tainan). Served as <strong>Drivetrain Programming Lead (LabVIEW)</strong>, <strong>Vision Engineer (RPi / OpenCV / GRIP / Limelight over NetworkTables)</strong>, <strong>Electrical Packaging</strong>, <strong>Drive Coach</strong>, and <strong>Fundraising / Outreach Lead</strong> — raising NT$100,000 and programming a distance-sensing automated COVID-19 alcohol-dispensing robot deployed at school and Nanke TRA Station. Iterated through 4 shooter generations and a low-CG <code>&lt;71 cm</code> trench chassis on Gen 4 <strong>"Star Leopard"</strong> (<em>Infinite Recharge</em>), winning Regional Champion + Judges Award in 2020 before returning as an invited <strong>Alumni Traveling Coach</strong> for the <strong>2023 FIRST Championship in Houston</strong>.
+        </p>
       </div>
-      <div class="experience-media">
-        <img src="assets/frc-robot.png" alt="Concept visual of a robotics competition">
-        <p class="image-note">Concept visual · not a photograph of my actual team</p>
+
+      <div class="spec-strip" aria-label="FRC Team 6998 highlights">
+        <div class="spec-item"><span class="spec-val">Team 6998</span><span class="spec-label">NNKIEH Unipards</span></div>
+        <div class="spec-item"><span class="spec-val">2× Regional Winner</span><span class="spec-label">STSP &amp; Taichung 5G 2020</span></div>
+        <div class="spec-item"><span class="spec-val">Judges + Best Design</span><span class="spec-label">2020 Awards</span></div>
+        <div class="spec-item"><span class="spec-val">2023 Houston</span><span class="spec-label">Alumni Traveling Coach</span></div>
+        <div class="spec-item"><span class="spec-val">&lt;71 cm CG</span><span class="spec-label">Gen 4 "Star Leopard"</span></div>
+        <div class="spec-item"><span class="spec-val">LabVIEW + CV</span><span class="spec-label">navX PID · Limelight</span></div>
+      </div>
+
+      <div class="frc-timeline">
+        <div class="frc-era-nav" role="tablist" aria-label="FRC 6998 season timeline">
+          <button class="frc-era-btn active" type="button" role="tab" aria-selected="true" data-era="2020-stsp">Feb 2020 · STSP Kickoff</button>
+          <button class="frc-era-btn" type="button" role="tab" aria-selected="false" data-era="2020-taichung">Nov 2020 · Taichung 5G</button>
+          <button class="frc-era-btn" type="button" role="tab" aria-selected="false" data-era="2021-coach">Apr 2021 · Coach &amp; Outreach</button>
+          <button class="frc-era-btn" type="button" role="tab" aria-selected="false" data-era="2023-houston">Apr 2023 · Houston Worlds</button>
+        </div>
+
+        <div class="frc-era-panels">
+          <div class="frc-era-card active" role="tabpanel" data-era-card="2020-stsp">
+            <p class="frc-era-date">FEB 2020 · STSP REGIONAL KICKOFF</p>
+            <h4>Winning Alliance + Best Design Award (16 Robots)</h4>
+            <p>Served as Drive Coach on Gen 3 while owning drivetrain controls in LabVIEW. Implemented signed-square joystick response shaping (<code>x · |x|</code> with a <code>0.2</code> deadband) for low-speed alignment precision and navX-MXP Fused Heading PID auto-straightening to cancel mechanical drift downfield.</p>
+          </div>
+
+          <div class="frc-era-card" role="tabpanel" data-era-card="2020-taichung">
+            <p class="frc-era-date">NOV 2020 · TAICHUNG 5G PILOT REGIONAL</p>
+            <h4>Regional Winner &amp; Judges Award — Debut of Gen 4 "Star Leopard"</h4>
+            <p>Defeated Taipei American School in the finals to take Regional Winner plus the Judges Award. Debuted our low-CG <code>&lt;71 cm</code> trench-clearing Gen 4 chassis ("Star Leopard") featuring 6-inch rigid shooter wheels, a dual-IR <code>5 cm</code> ball-spacing indexer, drop-down intake, and Limelight trajectory pitch targeting.</p>
+          </div>
+
+          <div class="frc-era-card" role="tabpanel" data-era-card="2021-coach">
+            <p class="frc-era-date">APR 2021 · STSP SIMULATION &amp; COMMUNITY OUTREACH</p>
+            <h4>3rd Place Alliance (Senior Drive Coach) + NT$100k Fundraising</h4>
+            <p>Mentored the next generation of student drivers to a 3rd Place Alliance finish as Senior Drive Coach. On the outreach side, led NT$100,000 in fundraising and a zeczec crowdfunding campaign, and programmed an automated ultrasonic-triggered COVID-19 sanitizer robot deployed at school and Nanke TRA Station.</p>
+          </div>
+
+          <div class="frc-era-card" role="tabpanel" data-era-card="2023-houston">
+            <p class="frc-era-date">APR 2023 · FIRST CHAMPIONSHIP · HOUSTON, TEXAS</p>
+            <h4>Invited Alumni Traveling Coach (隨團教練)</h4>
+            <p>Invited back as a university freshman Alumni Traveling Coach to accompany Team 6998 to the 2023 FIRST Championship in Houston after the team won the Monterey Bay Regional (allied with Teams 1323 and 5940) alongside the Engineering Inspiration Award.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-mosaic">
+        <figure class="media-card">
+          <img
+            src="assets/media/frc-field-6998.jpg"
+            alt="FRC Team 6998 robot on the competition field with glowing green Limelight LEDs"
+            data-lightbox
+            data-caption="Robot 6998 on the competition field with glowing green Limelight vision LEDs."
+            loading="lazy">
+          <figcaption>Robot 6998 on the competition field with glowing green Limelight/LEDs.</figcaption>
+        </figure>
+
+        <figure class="media-card">
+          <img
+            src="assets/media/frc-workshop-code.jpg"
+            alt="Debugging robot code in the NNKIEH workshop with Robot 6998 and whiteboard sketches behind"
+            data-lightbox
+            data-caption="Debugging robot code in the NNKIEH workshop with Robot 6998 and mechanism sketches behind."
+            loading="lazy">
+          <figcaption>Debugging robot code in the NNKIEH workshop with Robot 6998 behind.</figcaption>
+        </figure>
+
+        <figure class="media-card">
+          <img
+            src="assets/media/frc-trophies.jpg"
+            alt="2020 FRC Taichung 5G Pilot Regional Winner and Judges Award wooden trophies"
+            data-lightbox
+            data-caption="2020 FRC Taichung 5G Pilot Regional Winner &amp; Judges Award wooden trophies."
+            loading="lazy">
+          <figcaption>2020 Taichung 5G Pilot Regional Winner &amp; Judges Award trophies.</figcaption>
+        </figure>
+
+        <figure class="media-card">
+          <img
+            src="assets/media/frc-star-leopard.jpg"
+            alt="Gen 4 Star Leopard trench-clearing chassis with blue 6998 bumpers"
+            data-lightbox
+            data-caption="Gen 4 'Star Leopard' (&lt;71 cm trench-clearing chassis with blue 6998 bumpers)."
+            loading="lazy">
+          <figcaption>Gen 4 "Star Leopard" (&lt;71 cm trench-clearing chassis with blue 6998 bumpers).</figcaption>
+        </figure>
+
+        <figure class="media-card contain">
+          <img
+            src="assets/media/frc-shooter-cad.jpg"
+            alt="Labeled SolidWorks CAD drawing of the FRC 6998 adjustable-hood flywheel shooter"
+            data-lightbox
+            data-caption="Labeled SolidWorks CAD drawing of the 6998 adjustable-hood flywheel shooter."
+            loading="lazy">
+          <figcaption>Labeled SolidWorks CAD drawing of the 6998 adjustable-hood flywheel shooter.</figcaption>
+        </figure>
       </div>
     </article>
   </section>
 
-  <!-- STACK -->
+  <!-- 04 STACK -->
   <section class="section section-tint" id="stack">
     <div class="section-head reveal">
       <p class="eyebrow">04 — Stack</p>
       <h2 class="section-title">工具 <span class="title-en">/ Tools I reach for</span></h2>
     </div>
+
+    <div class="stack-filters reveal" role="group" aria-label="Filter tools by domain">
+      <button class="stack-filter active" type="button" aria-pressed="true" data-filter="all">All</button>
+      <button class="stack-filter" type="button" aria-pressed="false" data-filter="robotics">Robotics &amp; Control</button>
+      <button class="stack-filter" type="button" aria-pressed="false" data-filter="ai">Perception &amp; AI</button>
+      <button class="stack-filter" type="button" aria-pressed="false" data-filter="hardware">CAD &amp; Hardware</button>
+    </div>
+
     <div class="stack-grid">
       <div class="stack-col reveal">
-        <h3>Code</h3>
-        <div class="tags"><span>Python</span><span>C</span><span>Java</span></div>
+        <h3>Robotics &amp; Control</h3>
+        <div class="tags">
+          <span class="stack-tag" data-cat="robotics">ROS 2</span>
+          <span class="stack-tag" data-cat="robotics">SocketCAN FD</span>
+          <span class="stack-tag" data-cat="robotics">Modbus RTU</span>
+          <span class="stack-tag" data-cat="robotics">WPILib / RoboRIO</span>
+          <span class="stack-tag" data-cat="robotics">PID / Lie-Group IK</span>
+          <span class="stack-tag" data-cat="robotics">LabVIEW</span>
+        </div>
       </div>
+
       <div class="stack-col reveal">
-        <h3>Systems</h3>
-        <div class="tags"><span>Linux — Mint / Kali</span><span>Raspberry Pi</span><span>YOLO</span></div>
+        <h3>Code &amp; AI</h3>
+        <div class="tags">
+          <span class="stack-tag" data-cat="ai">Python</span>
+          <span class="stack-tag" data-cat="robotics">Java</span>
+          <span class="stack-tag" data-cat="robotics">C</span>
+          <span class="stack-tag" data-cat="ai">PyTorch</span>
+          <span class="stack-tag" data-cat="ai">YOLOv11n / OpenCV</span>
+          <span class="stack-tag" data-cat="hardware">Linux (Mint / Kali)</span>
+          <span class="stack-tag" data-cat="ai">Unity</span>
+        </div>
       </div>
+
       <div class="stack-col reveal">
-        <h3>Make</h3>
-        <div class="tags"><span>Unity</span><span>SolidWorks</span><span>AutoCAD</span><span>PID control</span><span>Electronics &amp; soldering</span></div>
+        <h3>CAD &amp; Hardware</h3>
+        <div class="tags">
+          <span class="stack-tag" data-cat="hardware">Jetson AGX Orin</span>
+          <span class="stack-tag" data-cat="hardware">Raspberry Pi 5</span>
+          <span class="stack-tag" data-cat="hardware">SolidWorks</span>
+          <span class="stack-tag" data-cat="hardware">Autodesk Inventor</span>
+          <span class="stack-tag" data-cat="hardware">AutoCAD</span>
+          <span class="stack-tag" data-cat="hardware">MATLAB / KISSsoft</span>
+          <span class="stack-tag" data-cat="hardware">Electronics &amp; Soldering</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- LIFE -->
+  <!-- 05 BEYOND WORK / SIDE QUESTS -->
   <section class="section" id="life">
     <div class="section-head reveal">
       <p class="eyebrow">05 — Beyond work</p>
       <h2 class="section-title">生活 <span class="title-en">/ Side quests</span></h2>
-      <p class="section-intro">Interdisciplinary prototyping and creative experiments — AI video storyboards, children's coloring books, indie game ideas, wearable tech concepts. Plus the things that keep me honest away from a screen.</p>
+      <p class="section-intro">Hardware concepts, weekend hackathons, creative toolchains, and the offline routines that keep my calibration honest.</p>
     </div>
+
+    <div class="sidequest-grid">
+      <article class="sidequest-card reveal">
+        <div class="sidequest-media">
+          <img
+            src="assets/media/neurostim-hero.jpg"
+            alt="Neurostim Headband v2 SolidWorks 2024 wearable assembly render"
+            data-lightbox
+            data-caption="Neurostim Headband v2 (Hardware CAD &amp; Architecture Concept): 32 watertight manifold SolidWorks 2024 parts, ~215 g."
+            loading="lazy">
+        </div>
+        <div class="sidequest-body">
+          <span class="badge-honest">Hardware CAD &amp; Architecture Concept</span>
+          <h3>Neurostim Headband v2</h3>
+          <p>32 watertight manifold SolidWorks 2024 parts verified with zero interference (~215 g): dual 500 kHz LIFU PZT-4 bowls, closed-loop O1/O2 comb EEG electrodes, and impedance-gated safety interlocks. <em>Acoustic simulation and PCB are not yet fabricated.</em></p>
+          <div class="sidequest-thumbs">
+            <img
+              src="assets/media/neurostim-exploded.jpg"
+              alt="Exploded CAD view of Neurostim Headband v2 internal layers"
+              data-lightbox
+              data-caption="Neurostim Headband v2 exploded assembly view showing all 32 manifold SolidWorks parts."
+              loading="lazy">
+            <img
+              src="assets/media/neurostim-lifu.jpg"
+              alt="Detail render of dual 500 kHz LIFU PZT-4 transducer bowls and O1/O2 comb EEG mount"
+              data-lightbox
+              data-caption="Detail view of the dual 500 kHz LIFU PZT-4 bowl mounts and closed-loop O1/O2 comb EEG assembly."
+              loading="lazy">
+          </div>
+        </div>
+      </article>
+
+      <article class="sidequest-card reveal">
+        <div class="sidequest-body">
+          <span class="badge-pill">2026 华润三九杯 Hackathon · 3rd Prize</span>
+          <h3>CareGap / 「一件事 · 安心接力」</h3>
+          <p>72-hour elder-care consent-first agent: a Raspberry Pi 5 pillbox sensor node paired with a deterministic 4-layer authorization engine (98 automated tests) that always checks in with the senior first before escalating alerts to family.</p>
+        </div>
+      </article>
+
+      <article class="sidequest-card reveal">
+        <div class="sidequest-body">
+          <span class="badge-pill">Creative &amp; Indie Sandboxes</span>
+          <h3>Creative Prototyping &amp; Indie Dev</h3>
+          <p>KDP Space Activity &amp; Coloring Books (character sheets and page storyboards), Unity 2D/3D game logic prototypes, and AI video storyboards — fast sandboxes for shipping weird ideas outside the lab.</p>
+        </div>
+      </article>
+    </div>
+
     <div class="life-layout">
       <div class="life-list">
-        <div class="life-item reveal"><span class="life-num">01</span><div><h3>Sim racing</h3><p>Manual H-pattern. Dirt Rally 2.0, Assetto Corsa, GT7.</p></div></div>
-        <div class="life-item reveal"><span class="life-num">02</span><div><h3>Golf</h3><p>Working on the short game. Chasing a break-90, then 80.</p></div></div>
-        <div class="life-item reveal"><span class="life-num">03</span><div><h3>Badminton</h3><p>Competitive, and a good excuse to stay quick on my feet.</p></div></div>
-        <div class="life-item reveal"><span class="life-num">04</span><div><h3>Games of strategy</h3><p>Chess, Mahjong, Avalon — social deduction and long games.</p></div></div>
-        <div class="life-item reveal"><span class="life-num">05</span><div><h3>Markets</h3><p>Crypto and equities, tracked with curiosity more than conviction.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">01</span><div><h3>Sim racing</h3><p>Manual H-pattern: Dirt Rally 2.0, Assetto Corsa, GT7.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">02</span><div><h3>Golf</h3><p>Working on the short game — chasing break-90, then 80.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">03</span><div><h3>Badminton</h3><p>Competitive, and a reliable way to stay quick on my feet.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">04</span><div><h3>Games of strategy</h3><p>Chess, Mahjong, Avalon — reading people and long horizons.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">05</span><div><h3>Markets</h3><p>Crypto and equities, tracked with curiosity &gt; conviction.</p></div></div>
       </div>
       <div class="life-visual reveal">
-        <img src="assets/sidequests.png" alt="Concept visual of creative prototypes on a desk">
-        <p class="image-note">Concept visual · not my actual desk</p>
+        <img
+          src="assets/media/golf-swing.jpg"
+          alt="Golf swing practice outdoors"
+          data-lightbox
+          data-caption="Chasing a clean short game."
+          loading="lazy">
+        <p class="image-note">Chasing a clean short game.</p>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
+  <!-- 06 CONTACT -->
   <section class="section contact" id="contact">
     <div class="contact-inner reveal">
       <p class="eyebrow">06 — Contact</p>
       <h2 class="contact-title">Let's build<br>the rough first version.</h2>
-      <p class="contact-copy">Open to research collaborations, robotics projects, and ambitious side quests. Direct messages welcome — no formal introduction needed.</p>
+      <p class="contact-copy">Open to robotics research collaborations, hardware/control engineering roles, and ambitious side quests. Skip the formal intro — send the problem statement.</p>
       <div class="contact-links">
         <a href="mailto:your.email@example.com" class="contact-link">Email <span>↗</span></a>
-        <a href="https://github.com/" class="contact-link" target="_blank" rel="noopener">GitHub <span>↗</span></a>
-        <a href="https://www.linkedin.com/" class="contact-link" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+        <a href="https://github.com/EcolOsas" class="contact-link" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
+        <a href="https://www.linkedin.com/" class="contact-link" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
       </div>
-      <p class="contact-placeholder">Contact links are placeholders — send me the real ones and I'll swap them in.</p>
+      <p class="contact-placeholder">GitHub is live; swap in your preferred Email &amp; LinkedIn URLs in <code>index.html</code> before publishing.</p>
     </div>
   </section>
 
@@ -245,10 +958,21 @@
 
 <footer class="site-footer">
   <p>白龍王 · Fudan University · Shanghai</p>
-  <p>Concept visuals are AI-generated illustrations, not photographs of real places, events, or work.</p>
+  <p>All robot photos, videos, CAD meshes, and benchmark data are from my real hardware projects; Neurostim v2 is a CAD/architecture concept and VEPM full-wall hardware trials are in progress.</p>
   <a href="#top">Back to top ↑</a>
 </footer>
 
-<script src="script.js"></script>
+<!-- GLOBAL LIGHTBOX MODAL -->
+<div class="lightbox" id="mediaLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Full-resolution media viewer">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close viewer">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">‹</button>
+  <figure class="lightbox-stage">
+    <img id="lightboxImg" src="" alt="">
+    <figcaption class="lightbox-caption" id="lightboxCaption"></figcaption>
+  </figure>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Next image">›</button>
+</div>
+
+<script type="module" src="script.js"></script>
 </body>
 </html>

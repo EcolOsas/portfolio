@@ -1,0 +1,1028 @@
+// RK-60 Wall-Climbing Quadruped Digital Twin & Benchmarks Explorer
+// Zero-dependency ES Module using exact Z-X-X FK matching V5_ROS2_flat_gait/planner/revolute_leg.py
+
+import {
+  OrbitCamera,
+  Scene3D,
+  drawGrid,
+  v3Add,
+  v3Sub,
+  v3Scale,
+  v3Norm,
+  rx,
+  rz,
+  mulMat3,
+  mulMat3Vec3,
+} from './engine3d.js';
+
+const DEG = Math.PI / 180;
+const LEG_ORDER = ['FL', 'FR', 'RL', 'RR'];
+const SPEEDS = [0.5, 1, 2];
+
+function applyPivot(R, p, x) {
+  return v3Add(mulMat3Vec3(R, v3Sub(x, p)), p);
+}
+
+// Exact Z-X-X RK-60 Forward Kinematics for one leg in body frame, then world frame
+function solveLegFK(meta, legName, q0Deg, q1Deg, q2Deg, bodyPose) {
+  const L = meta.legs[legName];
+  const hip = L.hip;
+  const ankle = L.ankle;
+  const sole = L.sole;
+  const shoulder = [hip[0], hip[1], hip[2] + meta.shoulderOffsetZ];
+  const ball = [sole[0], sole[1], sole[2] + meta.ballAboveSole];
+
+  const q0 = q0Deg * DEG;
+  const q1 = q1Deg * DEG;
+  const q2 = q2Deg * DEG;
+
+  const Rz0 = rz(q0);
+  const Rx1 = rx(q1);
+  const Rx2 = rx(q2);
+
+  // M_yaw: rotate Z by q0 pivoted at hip
+  // M_upper: M_yaw then rotate X by q1 pivoted at shoulder (local kinematic chain)
+  // M_foot: M_upper then rotate X by q2 pivoted at ankle
+  const pHipLoc = hip;
+  const pShoulderLoc = applyPivot(Rz0, hip, shoulder);
+  const pAnkleLoc = applyPivot(Rz0, hip, applyPivot(Rx1, shoulder, ankle));
+  const pBallLoc = applyPivot(Rz0, hip, applyPivot(Rx1, shoulder, applyPivot(Rx2, ankle, ball)));
+  const pSoleLoc = applyPivot(Rz0, hip, applyPivot(Rx1, shoulder, applyPivot(Rx2, ankle, sole)));
+
+  // Joint axis directions in body frame (for orienting cylindrical WHJ60 hubs & foot sole)
+  const hipAxisLoc = [0, 0, 1];
+  const shAxisLoc = mulMat3Vec3(Rz0, [1, 0, 0]);
+  const ankAxisLoc = shAxisLoc;
+  const footRotLoc = mulMat3(Rz0, mulMat3(Rx1, Rx2));
+  const soleNormalLoc = mulMat3Vec3(footRotLoc, [0, 0, 1]);
+
+  // Body-to-world transform: world = Rz(byaw) * local + [bx, by, bz]
+  const [bx, by, bz, byawDeg] = bodyPose;
+  const Rb = rz(byawDeg * DEG);
+  const bPos = [bx, by, bz];
+  const toWorld = (p) => v3Add(mulMat3Vec3(Rb, p), bPos);
+  const rotWorld = (v) => mulMat3Vec3(Rb, v);
+
+  return {
+    hip: toWorld(pHipLoc),
+    shoulder: toWorld(pShoulderLoc),
+    ankle: toWorld(pAnkleLoc),
+    ball: toWorld(pBallLoc),
+    sole: toWorld(pSoleLoc),
+    hipAxis: rotWorld(hipAxisLoc),
+    shAxis: rotWorld(shAxisLoc),
+    ankAxis: rotWorld(ankAxisLoc),
+    soleNormal: rotWorld(soleNormalLoc),
+  };
+}
+
+function sampleModeFrame(modeData, timeSec) {
+  const frames = modeData.frames;
+  if (!frames || frames.length === 0) return null;
+  if (frames.length === 1 || timeSec <= frames[0].t) return frames[0];
+  const last = frames[frames.length - 1];
+  if (timeSec >= last.t) return last;
+
+  // Binary search for surrounding keyframes
+  let lo = 0;
+  let hi = frames.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (frames[mid].t <= timeSec) lo = mid;
+    else hi = mid;
+  }
+
+  const f0 = frames[lo];
+  const f1 = frames[hi];
+  const span = Math.max(1e-6, f1.t - f0.t);
+  const alpha = Math.max(0, Math.min(1, (timeSec - f0.t) / span));
+
+  const b = [
+    f0.b[0] + (f1.b[0] - f0.b[0]) * alpha,
+    f0.b[1] + (f1.b[1] - f0.b[1]) * alpha,
+    f0.b[2] + (f1.b[2] - f0.b[2]) * alpha,
+    f0.b[3] + (f1.b[3] - f0.b[3]) * alpha,
+  ];
+  const q = new Array(12);
+  for (let i = 0; i < 12; i++) {
+    q[i] = f0.q[i] + (f1.q[i] - f0.q[i]) * alpha;
+  }
+
+  return {
+    t: timeSec,
+    p: f0.p,
+    b,
+    q,
+    s: f0.s,
+  };
+}
+
+function ensureBenchmarkStyles() {
+  if (document.getElementById('rk60-bench-inline-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'rk60-bench-inline-styles';
+  style.textContent = `
+    .rk60-tel-tbl { width: 100%; border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.45; }
+    .rk60-tel-tbl th { text-align: right; font-weight: 600; opacity: 0.65; padding: 3px 6px; border-bottom: 1px solid rgba(215,176,122,0.2); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .rk60-tel-tbl th:first-child, .rk60-tel-tbl td:first-child { text-align: left; }
+    .rk60-tel-tbl td { text-align: right; padding: 4px 6px; border-bottom: 1px solid rgba(215,176,122,0.08); font-variant-numeric: tabular-nums; }
+    .rk60-tel-tbl tr:last-child td { border-bottom: 0; }
+    .rk60-tel-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+    .rk60-b-wrap { display: flex; flex-direction: column; gap: 16px; }
+    .rk60-b-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rk60-b-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(46, 166, 122, 0.12); border: 1px solid rgba(46, 166, 122, 0.32); color: inherit; }
+    .rk60-b-chip strong { color: #2ea67a; font-weight: 700; }
+    .rk60-b-chip.gold { background: rgba(196, 132, 58, 0.12); border-color: rgba(196, 132, 58, 0.35); }
+    .rk60-b-chip.gold strong { color: #c4843a; }
+
+    .rk60-b-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .rk60-b-card { padding: 14px 16px; border-radius: 12px; background: rgba(28, 20, 12, 0.045); border: 1px solid rgba(28, 20, 12, 0.12); }
+    .rk60-b-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+    .rk60-b-card-title { font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+    .rk60-b-card-sub { font-size: 11px; opacity: 0.72; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .rk60-bar-list { display: flex; flex-direction: column; gap: 10px; }
+    .rk60-bar-item { display: flex; flex-direction: column; gap: 4px; }
+    .rk60-bar-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; }
+    .rk60-bar-name { font-weight: 600; }
+    .rk60-bar-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; opacity: 0.78; }
+    .rk60-bar-pair { display: flex; flex-direction: column; gap: 3px; }
+    .rk60-bar-track { position: relative; height: 15px; border-radius: 4px; background: rgba(28, 20, 12, 0.08); overflow: hidden; display: flex; align-items: center; }
+    .rk60-bar-fill { height: 100%; border-radius: 4px; transition: width 0.35s cubic-bezier(.22,.8,.36,1); }
+    .rk60-bar-fill.direct { background: linear-gradient(90deg, #8a7d6b, #a89984); }
+    .rk60-bar-fill.infeasible { background: repeating-linear-gradient(45deg, rgba(196,69,54,0.28), rgba(196,69,54,0.28) 5px, rgba(196,69,54,0.12) 5px, rgba(196,69,54,0.12) 10px); width: 100% !important; }
+    .rk60-bar-fill.vepm { background: linear-gradient(90deg, #258d66, #2ea67a); }
+    .rk60-bar-fill.gold { background: linear-gradient(90deg, #b8742a, #e2a95b); }
+    .rk60-bar-fill.warn { background: linear-gradient(90deg, #c44536, #e07a5f); }
+    .rk60-bar-lbl { position: absolute; left: 7px; font-size: 10px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.45); white-space: nowrap; }
+    .rk60-bar-lbl.dark { color: #9a2f24; text-shadow: none; }
+    .rk60-bar-lbl.right { left: auto; right: 7px; color: inherit; text-shadow: none; opacity: 0.85; }
+
+    .rk60-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .rk60-kpi { padding: 10px 12px; border-radius: 10px; background: rgba(28, 20, 12, 0.04); border: 1px solid rgba(28, 20, 12, 0.11); }
+    .rk60-kpi-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; font-weight: 700; color: #2ea67a; line-height: 1.2; }
+    .rk60-kpi-val.gold { color: #c4843a; }
+    .rk60-kpi-lbl { font-size: 11px; opacity: 0.72; margin-top: 3px; line-height: 1.3; }
+
+    .rk60-ood-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .rk60-ood-card { padding: 13px 14px; border-radius: 12px; background: rgba(28, 20, 12, 0.04); border: 1px solid rgba(28, 20, 12, 0.12); display: flex; flex-direction: column; gap: 9px; }
+    .rk60-ood-card.best { background: rgba(46, 166, 122, 0.08); border-color: rgba(46, 166, 122, 0.42); }
+    .rk60-ood-name { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13.5px; }
+    .rk60-ood-badge { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 999px; background: rgba(46, 166, 122, 0.18); color: #1e7c59; font-weight: 700; }
+    .rk60-ood-metric { display: flex; flex-direction: column; gap: 3px; }
+    .rk60-ood-mrow { display: flex; justify-content: space-between; font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .rk60-ood-bar { height: 7px; border-radius: 99px; background: rgba(28, 20, 12, 0.09); overflow: hidden; }
+    .rk60-ood-bar > span { display: block; height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+  `;
+  document.head.appendChild(style);
+}
+
+function renderVepmBenchmarks(container, vepm) {
+  if (!container || !vepm) return;
+  const sc = vepm.solver_checks || {};
+  const e4Cases = (vepm.e4_stepping || []).filter((c) =>
+    ['side_reach_mid', 'side_reach_far', 'holdout_diag_1', 'holdout_diag_2'].includes(c.case)
+  );
+  const maxLambda = 0.85;
+  const e3List = vepm.e3_tool || [];
+  const maxErrMm = 70;
+
+  const e4Html = e4Cases
+    .map((c) => {
+      const shiftX = c.vepm_shift_mm ? Math.round(c.vepm_shift_mm[0]) : 0;
+      const directW = c.direct_feasible ? Math.min(100, (c.direct_lambda / maxLambda) * 100) : 100;
+      const vepmW = Math.min(100, (c.vepm_lambda / maxLambda) * 100);
+      return `
+        <div class="rk60-bar-item">
+          <div class="rk60-bar-row-top">
+            <span class="rk60-bar-name">${c.label}</span>
+            <span class="rk60-bar-meta">${shiftX} mm shift · +${c.vepm_extra_time_s.toFixed(2)}s</span>
+          </div>
+          <div class="rk60-bar-pair">
+            <div class="rk60-bar-track">
+              <div class="rk60-bar-fill ${c.direct_feasible ? 'direct' : 'infeasible'}" style="width:${directW.toFixed(1)}%"></div>
+              <span class="rk60-bar-lbl ${c.direct_feasible ? '' : 'dark'}">Direct: ${c.direct_feasible ? c.direct_lambda.toFixed(3) : '0.00 INFEASIBLE'}</span>
+            </div>
+            <div class="rk60-bar-track">
+              <div class="rk60-bar-fill vepm" style="width:${vepmW.toFixed(1)}%"></div>
+              <span class="rk60-bar-lbl">VEPM λ*: ${c.vepm_lambda.toFixed(3)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const e3Html = e3List
+    .map((t) => {
+      const nomW = Math.min(100, (t.nominal_pos_err_mm / maxErrMm) * 100);
+      const vepmW = Math.max(4, Math.min(100, (t.vepm_pos_err_mm / maxErrMm) * 100));
+      return `
+        <div class="rk60-bar-item">
+          <div class="rk60-bar-row-top">
+            <span class="rk60-bar-name">${t.target}</span>
+            <span class="rk60-bar-meta">${t.nominal_ang_err_deg.toFixed(1)}° → ${t.vepm_ang_err_deg.toFixed(2)}°</span>
+          </div>
+          <div class="rk60-bar-pair">
+            <div class="rk60-bar-track">
+              <div class="rk60-bar-fill direct" style="width:${nomW.toFixed(1)}%"></div>
+              <span class="rk60-bar-lbl">Nominal: ${t.nominal_pos_err_mm.toFixed(2)} mm</span>
+            </div>
+            <div class="rk60-bar-track">
+              <div class="rk60-bar-fill vepm" style="width:${vepmW.toFixed(1)}%"></div>
+              <span class="rk60-bar-lbl right">VEPM: <strong>${t.vepm_pos_err_mm.toFixed(2)} mm</strong></span>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="rk60-b-wrap">
+      <div class="rk60-b-chips">
+        <span class="rk60-b-chip">Jacobian FD: <strong>${(sc.max_jacobian_fd_error ?? 1.01e-10).toExponential(2)}</strong></span>
+        <span class="rk60-b-chip">Duality: <strong>${(sc.max_duality_error ?? 0).toFixed(1)}</strong></span>
+        <span class="rk60-b-chip">Stiffness Res: <strong>${(sc.max_stiffness_residual ?? 3.8e-15).toExponential(2)}</strong></span>
+        <span class="rk60-b-chip gold"><strong>${sc.num_nullspace_cases ?? 24}</strong> Nullspace QPs</span>
+      </div>
+      <div class="rk60-b-grid2">
+        <div class="rk60-b-card">
+          <div class="rk60-b-card-head">
+            <span class="rk60-b-card-title">E4 · Locked-Arm Step Recovery (Margin λ*)</span>
+            <span class="rk60-b-card-sub">Direct vs VEPM Shift</span>
+          </div>
+          <div class="rk60-bar-list">${e4Html}</div>
+        </div>
+        <div class="rk60-b-card">
+          <div class="rk60-b-card-head">
+            <span class="rk60-b-card-title">E3 · Wall Tool Positioning Error (T1–T4)</span>
+            <span class="rk60-b-card-sub">44.65–63.44 → 1.03–4.09 mm</span>
+          </div>
+          <div class="rk60-bar-list">${e3Html}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHw1Benchmarks(container, hw1) {
+  if (!container || !hw1) return;
+  const ctrls = hw1.controllers || [];
+  const hw = hw1.hardware_readback || {};
+
+  const barGroup = (title, unit, getter, maxVal, fmt, clsPicker) => {
+    const rows = ctrls
+      .map((c) => {
+        const val = getter(c);
+        const pct = val <= 0 ? 2 : Math.max(3, Math.min(100, (val / maxVal) * 100));
+        const cls = clsPicker(c);
+        return `
+          <div class="rk60-bar-item">
+            <div class="rk60-bar-row-top">
+              <span class="rk60-bar-name">${c.name}</span>
+              <span class="rk60-bar-meta">${fmt(val)} ${unit}</span>
+            </div>
+            <div class="rk60-bar-track">
+              <div class="rk60-bar-fill ${cls}" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+    return `
+      <div class="rk60-b-card">
+        <div class="rk60-b-card-head">
+          <span class="rk60-b-card-title">${title}</span>
+          <span class="rk60-b-card-sub">Lower is better</span>
+        </div>
+        <div class="rk60-bar-list">${rows}</div>
+      </div>
+    `;
+  };
+
+  const clsFor = (c) =>
+    c.key === 'quintic_pd_ff' ? 'vepm' : c.key === 'linear_ramp_pd' ? 'gold' : 'warn';
+
+  container.innerHTML = `
+    <div class="rk60-b-wrap">
+      <div class="rk60-b-grid2">
+        ${barGroup('RMS Tracking Error', '°', (c) => c.rms_deg, 9.5, (v) => (v < 0.5 ? v.toFixed(3) : v.toFixed(2)), clsFor)}
+        ${barGroup('Peak Joint Torque', 'N·m', (c) => c.peak_torque_nm, 62, (v) => v.toFixed(2), clsFor)}
+        ${barGroup('Safety Guard Violations', 'events', (c) => c.violations, 30, (v) => String(v), clsFor)}
+      </div>
+      <div class="rk60-kpis">
+        <div class="rk60-kpi">
+          <div class="rk60-kpi-val">${(hw1.sync_max_diff_deg ?? 0.0565).toFixed(4)}°</div>
+          <div class="rk60-kpi-lbl">4-Leg Sync Max Diff</div>
+        </div>
+        <div class="rk60-kpi">
+          <div class="rk60-kpi-val">${(hw1.fault_halt_ms ?? 40.0).toFixed(1)} ms</div>
+          <div class="rk60-kpi-lbl">CAN Fault-Halt Latency</div>
+        </div>
+        <div class="rk60-kpi">
+          <div class="rk60-kpi-val gold">${(hw1.clamp_from_deg ?? 111.6).toFixed(1)}° → ${(hw1.clamp_to_deg ?? 89.0).toFixed(1)}°</div>
+          <div class="rk60-kpi-lbl">Hard-Stop Angle Clamp</div>
+        </div>
+        <div class="rk60-kpi">
+          <div class="rk60-kpi-val">${hw.total_motors ?? 12}/${hw.total_motors ?? 12} @ ${(hw.supply_v ?? 23.0).toFixed(1)} V</div>
+          <div class="rk60-kpi-lbl">WHJ60 Bus Online · ${hw.errors_count ?? 0} Errors</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
+  if (!container || !hw2) return;
+  const levels = hw2.ood_levels_mm || [0, 5, 10, 15, 20];
+  const idx = Math.max(0, Math.min(levels.length - 1, levelIndex));
+  const noiseMm = levels[idx];
+  if (valueLabelEl) valueLabelEl.textContent = `${noiseMm} mm`;
+
+  const policies = ['BC-MLP', 'DAgger', 'ACT-Lite'];
+  const nomMap = {};
+  (hw2.nominal || []).forEach((n) => {
+    nomMap[n.name] = n;
+  });
+
+  const cardsHtml = policies
+    .map((name) => {
+      const series = (hw2.ood && hw2.ood[name]) || [];
+      const row = series[idx] || series[0] || {};
+      const nom = nomMap[name] || {};
+      const isAct = name === 'ACT-Lite';
+      const succ = row.success_pct ?? 0;
+      const meanErr = row.mean_err_mm ?? 0;
+      const p95Err = row.p95_err_mm ?? 0;
+      const coll = row.collision_pct ?? 0;
+      const infMs = nom.inference_ms ?? 0.32;
+
+      const meanPct = Math.min(100, (meanErr / 14) * 100);
+      const p95Pct = Math.min(100, (Math.min(p95Err, 60) / 60) * 100);
+      const collPct = coll > 0 ? Math.max(12, Math.min(100, (coll / 6) * 100)) : 0;
+
+      const barColor = isAct ? '#2ea67a' : name === 'DAgger' ? '#c4843a' : '#8a7d6b';
+      const errColor = isAct ? '#2ea67a' : meanErr > 7 ? '#c44536' : '#c4843a';
+
+      return `
+        <div class="rk60-ood-card ${isAct ? 'best' : ''}">
+          <div class="rk60-ood-name">
+            <span>${name}</span>
+            ${isAct ? '<span class="rk60-ood-badge">0.0% COLL · ' + infMs.toFixed(2) + ' ms</span>' : '<span class="rk60-b-card-sub">' + infMs.toFixed(2) + ' ms</span>'}
+          </div>
+          <div class="rk60-ood-metric">
+            <div class="rk60-ood-mrow"><span>Success Rate</span><strong>${succ.toFixed(1)}%</strong></div>
+            <div class="rk60-ood-bar"><span style="width:${succ.toFixed(1)}%;background:${barColor}"></span></div>
+          </div>
+          <div class="rk60-ood-metric">
+            <div class="rk60-ood-mrow"><span>Mean Landing Err</span><strong>${meanErr.toFixed(2)} mm</strong></div>
+            <div class="rk60-ood-bar"><span style="width:${meanPct.toFixed(1)}%;background:${errColor}"></span></div>
+          </div>
+          <div class="rk60-ood-metric">
+            <div class="rk60-ood-mrow"><span>p95 Landing Err</span><strong>${p95Err.toFixed(2)} mm</strong></div>
+            <div class="rk60-ood-bar"><span style="width:${p95Pct.toFixed(1)}%;background:${p95Err > 20 ? '#c44536' : barColor}"></span></div>
+          </div>
+          <div class="rk60-ood-metric">
+            <div class="rk60-ood-mrow"><span>Collision Rate</span><strong style="color:${coll === 0 ? '#2ea67a' : '#c44536'}">${coll.toFixed(1)}%</strong></div>
+            <div class="rk60-ood-bar"><span style="width:${collPct.toFixed(1)}%;background:#c44536"></span></div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="rk60-b-wrap">
+      <div class="rk60-b-chips">
+        <span class="rk60-b-chip">ACT-Lite OOD 0–20 mm: <strong>0.0% Collisions</strong></span>
+        <span class="rk60-b-chip">CPU Inference: <strong>0.32 ms</strong></span>
+        <span class="rk60-b-chip gold">Dataset: <strong>${hw2.num_expert_demos ?? 180}</strong> Demos · <strong>${hw2.num_test_episodes ?? 50}</strong> Test Eps</span>
+        <span class="rk60-b-chip gold">Perturbation: <strong>±${noiseMm} mm</strong></span>
+      </div>
+      <div class="rk60-ood-grid">${cardsHtml}</div>
+    </div>
+  `;
+}
+
+export async function initRk60Workbench() {
+  ensureBenchmarkStyles();
+
+  // Fetch both JSON datasets in parallel
+  let gait = null;
+  let benchmarks = null;
+  try {
+    const [gaitRes, benchRes] = await Promise.all([
+      fetch('./data/rk60-gait.json'),
+      fetch('./data/rk60-benchmarks.json'),
+    ]);
+    if (gaitRes.ok) gait = await gaitRes.json();
+    if (benchRes.ok) benchmarks = await benchRes.json();
+  } catch (err) {
+    console.warn('[rk60-twin] Failed to fetch JSON data:', err);
+  }
+
+  // --- PART 1: Benchmarks Explorer ---
+  if (benchmarks) {
+    const benchTabs = Array.from(document.querySelectorAll('.bench-tab[data-bench]'));
+    const benchPanels = Array.from(document.querySelectorAll('.bench-panel[data-bench-panel]'));
+    const usesHiddenAttr = benchPanels.some((p) => p.hasAttribute('hidden'));
+
+    const activateBench = (key) => {
+      benchTabs.forEach((tab) => {
+        const on = tab.dataset.bench === key;
+        tab.classList.toggle('active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      benchPanels.forEach((panel) => {
+        const on = panel.dataset.benchPanel === key;
+        panel.classList.toggle('active', on);
+        if (usesHiddenAttr) panel.hidden = !on;
+      });
+    };
+
+    benchTabs.forEach((tab) => {
+      tab.addEventListener('click', () => activateBench(tab.dataset.bench));
+    });
+
+    renderVepmBenchmarks(document.getElementById('vepmChart'), benchmarks.vepm);
+    renderHw1Benchmarks(document.getElementById('hw1Chart'), benchmarks.hw1);
+
+    const hw2ChartEl = document.getElementById('hw2Chart');
+    const oodSlider = document.getElementById('hw2OodSlider');
+    const oodValueEl = document.getElementById('hw2OodValue');
+    const initOodIdx = oodSlider ? Number(oodSlider.value) || 0 : 0;
+    renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, initOodIdx, oodValueEl);
+
+    if (oodSlider) {
+      oodSlider.addEventListener('input', () => {
+        renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, Number(oodSlider.value) || 0, oodValueEl);
+      });
+    }
+  }
+
+  // --- PART 2: RK-60 3D Digital Twin ---
+  const canvas = document.getElementById('rk60Canvas');
+  if (!canvas || !gait || !gait.modes) return;
+
+  const cam = new OrbitCamera({
+    theta: -0.82,
+    phi: 0.48,
+    dist: 1.62,
+    target: [0, 0, 0.22],
+    fov: 40,
+    minDist: 0.8,
+    maxDist: 3.4,
+  });
+  cam.attach(canvas);
+
+  let needsRender = true;
+  const scene = new Scene3D(canvas, {
+    onResize: () => {
+      needsRender = true;
+    },
+  });
+
+  // Playback & visual state
+  let activeCmd = 'W';
+  let playTime = 0;
+  let isPlaying = true;
+  let userPaused = false;
+  let isVisible = true;
+  let speedIdx = 1; // 1x default
+  let wallTarget = 0; // 0 = floor, Math.PI/2 = vertical 90 deg steel wall
+  let wallAngle = 0;
+  let camPreset = 'iso';
+
+  // DOM bindings
+  const cmdBtns = Array.from(document.querySelectorAll('.rk60-cmd-btn[data-cmd]'));
+  const camBtns = Array.from(document.querySelectorAll('.rk60-cam-btn[data-cam]'));
+  const playBtn = document.getElementById('rk60PlayBtn');
+  const speedBtn = document.getElementById('rk60SpeedBtn');
+  const scrubEl = document.getElementById('rk60Scrub');
+  const wallToggleBtn = document.getElementById('rk60WallToggle');
+
+  const phaseEl = document.getElementById('rk60Phase');
+  const timeEl = document.getElementById('rk60Time');
+  const interlockEl = document.getElementById('rk60Interlock');
+  const telemetryEl = document.getElementById('rk60Telemetry');
+  const magPills = {};
+  document.querySelectorAll('.mag-pill[data-leg]').forEach((el) => {
+    magPills[el.dataset.leg] = el;
+  });
+
+  // Pre-build telemetry table DOM once for zero-thrash live updates
+  const telCells = {};
+  if (telemetryEl) {
+    telemetryEl.innerHTML = `
+      <table class="rk60-tel-tbl">
+        <thead>
+          <tr><th>Leg</th><th>Yaw</th><th>J1</th><th>J2</th></tr>
+        </thead>
+        <tbody>
+          ${LEG_ORDER.map(
+            (leg) => `
+            <tr>
+              <td><span class="rk60-tel-dot" data-tel-dot="${leg}"></span>${leg}</td>
+              <td data-tel="${leg}-0">0.0°</td>
+              <td data-tel="${leg}-1">0.0°</td>
+              <td data-tel="${leg}-2">0.0°</td>
+            </tr>`
+          ).join('')}
+        </tbody>
+      </table>
+    `;
+    LEG_ORDER.forEach((leg) => {
+      telCells[leg] = {
+        dot: telemetryEl.querySelector(`[data-tel-dot="${leg}"]`),
+        q0: telemetryEl.querySelector(`[data-tel="${leg}-0"]`),
+        q1: telemetryEl.querySelector(`[data-tel="${leg}-1"]`),
+        q2: telemetryEl.querySelector(`[data-tel="${leg}-2"]`),
+      };
+    });
+  }
+
+  const getCamPresetParams = (presetName, isWall) => {
+    if (isWall) {
+      if (presetName === 'side') return { theta: 0.08, phi: 0.12, dist: 1.68 };
+      if (presetName === 'top') return { theta: -Math.PI / 2, phi: 0.04, dist: 1.72 };
+      return { theta: -0.92, phi: 0.34, dist: 1.66 }; // iso facing steel wall
+    }
+    if (presetName === 'side') return { theta: 0.0, phi: 0.16, dist: 1.68 };
+    if (presetName === 'top') return { theta: -Math.PI / 2, phi: 1.38, dist: 1.68 };
+    return { theta: -0.82, phi: 0.48, dist: 1.62 };
+  };
+
+  const applyCamPreset = (name) => {
+    camPreset = name;
+    camBtns.forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+    const p = getCamPresetParams(name, wallTarget > 0.5);
+    cam.setPreset(p, false);
+    cam.defaultPreset = { ...cam.defaultPreset, ...p };
+    needsRender = true;
+  };
+
+  const updatePlayBtnUI = () => {
+    if (!playBtn) return;
+    const playingNow = isPlaying && !userPaused;
+    playBtn.textContent = playingNow ? 'Pause' : 'Play';
+    playBtn.setAttribute('aria-pressed', playingNow ? 'true' : 'false');
+    playBtn.classList.toggle('active', playingNow);
+  };
+
+  const setMode = (cmd) => {
+    if (!gait.modes[cmd]) return;
+    activeCmd = cmd;
+    playTime = 0;
+    cmdBtns.forEach((b) => b.classList.toggle('active', b.dataset.cmd === cmd));
+    if (scrubEl) scrubEl.value = '0';
+    needsRender = true;
+  };
+
+  // Wire controls
+  cmdBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setMode(btn.dataset.cmd));
+  });
+
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      userPaused = !userPaused;
+      isPlaying = !userPaused;
+      updatePlayBtnUI();
+      needsRender = true;
+    });
+    updatePlayBtnUI();
+  }
+
+  if (speedBtn) {
+    speedBtn.textContent = `${SPEEDS[speedIdx]}×`;
+    speedBtn.addEventListener('click', () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      speedBtn.textContent = `${SPEEDS[speedIdx]}×`;
+    });
+  }
+
+  let isScrubbing = false;
+  if (scrubEl) {
+    scrubEl.addEventListener('pointerdown', () => {
+      isScrubbing = true;
+    });
+    scrubEl.addEventListener('pointerup', () => {
+      isScrubbing = false;
+    });
+    scrubEl.addEventListener('input', () => {
+      const modeData = gait.modes[activeCmd];
+      const dur = modeData.duration || 1;
+      playTime = (Number(scrubEl.value) / 100) * dur;
+      needsRender = true;
+    });
+  }
+
+  if (wallToggleBtn) {
+    const syncWallBtn = () => {
+      const isWall = wallTarget > 0.5;
+      wallToggleBtn.classList.toggle('active', isWall);
+      wallToggleBtn.setAttribute('aria-pressed', isWall ? 'true' : 'false');
+      wallToggleBtn.textContent = isWall ? '90° Steel Wall' : '0° Floor';
+    };
+    syncWallBtn();
+    wallToggleBtn.addEventListener('click', () => {
+      wallTarget = wallTarget > 0.5 ? 0 : Math.PI / 2;
+      syncWallBtn();
+      const p = getCamPresetParams(camPreset, wallTarget > 0.5);
+      cam.setPreset(p, false);
+      needsRender = true;
+    });
+  }
+
+  camBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyCamPreset(btn.dataset.cam));
+  });
+
+  // Pause automatically when scrolled offscreen to save CPU
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        isVisible = entry.isIntersecting;
+      }
+    },
+    { threshold: 0.05 }
+  );
+  io.observe(canvas.parentElement || canvas);
+
+  // Resize cleanly whenever workbench tab changes
+  window.addEventListener('workbench:tabchange', () => {
+    requestAnimationFrame(() => {
+      const rect = (canvas.parentElement || canvas).getBoundingClientRect();
+      isVisible = rect.width > 10 && rect.height > 10;
+      scene.resize();
+      needsRender = true;
+      renderFrame(0);
+    });
+  });
+
+  // Render one complete RK-60 frame
+  function renderFrame(dt) {
+    const modeData = gait.modes[activeCmd];
+    const dur = modeData.duration || 1;
+
+    if (isPlaying && !userPaused && !isScrubbing && isVisible) {
+      playTime = (playTime + dt * SPEEDS[speedIdx]) % dur;
+      if (scrubEl) {
+        scrubEl.value = String(((playTime / dur) * 100).toFixed(1));
+      }
+    }
+
+    // Smoothly interpolate wall angle 0 <-> PI/2
+    const wallK = 1 - Math.exp(-7.5 * Math.min(dt || 0.016, 0.1));
+    wallAngle += (wallTarget - wallAngle) * wallK;
+    if (Math.abs(wallTarget - wallAngle) < 1e-4) wallAngle = wallTarget;
+    const wallFactor = wallAngle / (Math.PI / 2);
+
+    const frame = sampleModeFrame(modeData, playTime);
+    if (!frame) return;
+
+    // Wall rotation matrix around X (+PI/2 maps +Y forward -> +Z straight up, +Z normal -> -Y facing viewer)
+    const Rwall = rx(wallAngle);
+    const toDisplay = (p) => mulMat3Vec3(Rwall, p);
+    const rotDisplay = (v) => mulMat3Vec3(Rwall, v);
+
+    // Keep camera smoothly centered on robot torso through floor <-> wall transition
+    const [bx, by, bz, byawDeg] = frame.b;
+    const torsoFocus = toDisplay([bx, by, bz * 0.68]);
+    cam.tTarget[0] = torsoFocus[0];
+    cam.tTarget[1] = torsoFocus[1];
+    cam.tTarget[2] = torsoFocus[2];
+    cam.update(dt || 0.016);
+
+    // Clear viewport with deep espresso-charcoal studio gradient
+    scene.clear({ bgTop: '#1c1610', bgBot: '#100c08' });
+
+    // Draw floor / vertical steel hull grid
+    drawGrid(scene.ctx, cam, {
+      width: scene.width,
+      height: scene.height,
+      extent: 0.9,
+      step: 0.15,
+      transform: toDisplay,
+      wallFactor,
+      showTriad: true,
+    });
+
+    scene.begin(cam);
+
+    // Subtle gravity vector arrow in 90 deg steel wall mode
+    if (wallFactor > 0.25) {
+      const gTop = [0.66, -0.26, 0.56];
+      const gBot = [0.66, -0.26, 0.24];
+      scene.addSeg(gTop, gBot, {
+        stroke: `rgba(226, 169, 91, ${(0.55 * wallFactor).toFixed(2)})`,
+        lineWidth: 2,
+      });
+      scene.addDot(gBot, 3.2, {
+        fill: `rgba(226, 169, 91, ${(0.7 * wallFactor).toFixed(2)})`,
+      });
+    }
+
+    // Solve FK for all 4 legs
+    const legStates = LEG_ORDER.map((legName, idx) => {
+      const q0 = frame.q[idx * 3];
+      const q1 = frame.q[idx * 3 + 1];
+      const q2 = frame.q[idx * 3 + 2];
+      const support = frame.s[idx] === 1;
+      const fk = solveLegFK(gait.meta, legName, q0, q1, q2, frame.b);
+      return {
+        name: legName,
+        q0,
+        q1,
+        q2,
+        support,
+        hip: toDisplay(fk.hip),
+        shoulder: toDisplay(fk.shoulder),
+        ankle: toDisplay(fk.ankle),
+        ball: toDisplay(fk.ball),
+        sole: toDisplay(fk.sole),
+        soleRaw: fk.sole,
+        hipAxis: rotDisplay(fk.hipAxis),
+        shAxis: rotDisplay(fk.shAxis),
+        ankAxis: rotDisplay(fk.ankAxis),
+        soleNormal: rotDisplay(fk.soleNormal),
+      };
+    });
+
+    // --- Support Polygon (connecting grounded feet, sorted CCW in robot surface XY) ---
+    const grounded = legStates.filter((l) => l.support);
+    if (grounded.length >= 3) {
+      let cx = 0;
+      let cy = 0;
+      grounded.forEach((l) => {
+        cx += l.soleRaw[0];
+        cy += l.soleRaw[1];
+      });
+      cx /= grounded.length;
+      cy /= grounded.length;
+      const ordered = [...grounded].sort(
+        (a, b) =>
+          Math.atan2(a.soleRaw[1] - cy, a.soleRaw[0] - cx) -
+          Math.atan2(b.soleRaw[1] - cy, b.soleRaw[0] - cx)
+      );
+      const polyPts = ordered.map((l) => toDisplay([l.soleRaw[0], l.soleRaw[1], 0.0025]));
+      scene.addPoly(polyPts, {
+        fill: 'rgba(46, 166, 122, 0.16)',
+        stroke: 'rgba(46, 166, 122, 0.78)',
+        lineWidth: 1.75,
+        depthBias: 0.04,
+      });
+    }
+
+    // --- Projected Center of Mass dot inside support polygon + plumb line ---
+    const comBody = toDisplay([bx, by, bz]);
+    const comProj = toDisplay([bx, by, 0.004]);
+    scene.addSeg(comBody, comProj, {
+      stroke: 'rgba(226, 169, 91, 0.52)',
+      lineWidth: 1.25,
+      dash: [4, 4],
+    });
+    scene.addDisc(comProj, rotDisplay([0, 0, 1]), 0.024, {
+      fill: 'rgba(226, 169, 91, 0.28)',
+      stroke: 'rgba(226, 169, 91, 0.92)',
+      lineWidth: 1.4,
+      depthBias: 0.02,
+    });
+    scene.addDot(comProj, 4.2, {
+      fill: '#f4c77b',
+      stroke: '#14100b',
+      lineWidth: 1.2,
+      glow: 'rgba(226, 169, 91, 0.85)',
+      glowBlur: 10,
+      depthBias: -0.01,
+    });
+
+    // --- CNC Dark-Anodized Chassis Deck (±0.1325 x ±0.18 m) + Amber Forward Arrow (+Y nose) ---
+    const Rb = rz(byawDeg * DEG);
+    const RbodyDisp = mulMat3(Rwall, Rb);
+    const chassisCenter = toDisplay([bx, by, bz + 0.014]);
+    // Main anodized aluminum chassis block
+    scene.addBox(chassisCenter, [0.1325, 0.18, 0.019], RbodyDisp, {
+      rgb: [46, 42, 38],
+      topRgb: [62, 56, 50],
+      stroke: 'rgba(215, 176, 122, 0.34)',
+      lineWidth: 0.85,
+      specular: 0.35,
+      shininess: 32,
+    });
+    // Inner avionics / battery bay raised deck
+    const deckTop = toDisplay([bx, by, bz + 0.041]);
+    scene.addBox(deckTop, [0.092, 0.125, 0.01], RbodyDisp, {
+      rgb: [32, 30, 28],
+      topRgb: [44, 41, 38],
+      stroke: 'rgba(226, 169, 91, 0.45)',
+      lineWidth: 0.75,
+      specular: 0.4,
+    });
+
+    // Amber forward nose chevron (+Y direction on top plate)
+    const bodyPt = (lx, ly, lz) =>
+      toDisplay(v3Add(mulMat3Vec3(Rb, [lx, ly, lz]), [bx, by, bz]));
+    const arrowZ = 0.0535;
+    scene.addPoly(
+      [
+        bodyPt(0, 0.155, arrowZ),
+        bodyPt(0.048, 0.082, arrowZ),
+        bodyPt(0.018, 0.095, arrowZ),
+        bodyPt(0.018, 0.032, arrowZ),
+        bodyPt(-0.018, 0.032, arrowZ),
+        bodyPt(-0.018, 0.095, arrowZ),
+        bodyPt(-0.048, 0.082, arrowZ),
+      ],
+      {
+        fill: '#e2a95b',
+        stroke: '#fff2d8',
+        lineWidth: 0.9,
+        depthBias: -0.02,
+      }
+    );
+
+    // --- 4 Articulated Legs: WHJ60 Silver Hubs + Carbon-Fiber Tubes + Ø80 mm Magnetic Foot Pads ---
+    const hubStyle = {
+      rgb: [192, 198, 206],
+      stroke: 'rgba(255,255,255,0.22)',
+      lineWidth: 0.55,
+      specular: 0.52,
+      shininess: 40,
+      caps: true,
+    };
+
+    const drawHub = (center, axis, radius, halfLen) => {
+      const a = v3Norm(axis);
+      const p0 = v3Add(center, v3Scale(a, -halfLen));
+      const p1 = v3Add(center, v3Scale(a, halfLen));
+      scene.addCylinder(p0, p1, radius, 10, hubStyle);
+    };
+
+    const drawCarbonLink = (a, b, radius) => {
+      // Shaded dark carbon outer tube
+      scene.addSeg(a, b, {
+        stroke: '#2a2724',
+        worldWidth: radius * 2.1,
+        minWidth: 3.5,
+        maxWidth: 16,
+      });
+      // Subtle specular graphite highlight strip
+      scene.addSeg(a, b, {
+        stroke: 'rgba(205, 194, 178, 0.34)',
+        worldWidth: radius * 0.65,
+        minWidth: 1.2,
+        maxWidth: 5,
+        depthBias: -0.004,
+      });
+    };
+
+    for (let i = 0; i < legStates.length; i++) {
+      const leg = legStates[i];
+
+      // Carbon-fiber structural links
+      drawCarbonLink(leg.hip, leg.shoulder, 0.014);
+      drawCarbonLink(leg.shoulder, leg.ankle, 0.0145);
+      drawCarbonLink(leg.ankle, leg.ball, 0.0125);
+      drawCarbonLink(leg.ball, leg.sole, 0.011);
+
+      // Machined silver WHJ60 harmonic-drive joint hubs
+      drawHub(leg.hip, leg.hipAxis, 0.032, 0.022);
+      drawHub(leg.shoulder, leg.shAxis, 0.03, 0.026);
+      drawHub(leg.ankle, leg.ankAxis, 0.027, 0.024);
+
+      // Passive ball-joint / ankle gimbal coupler
+      scene.addDot(leg.ball, 4.5, {
+        worldRadius: 0.015,
+        fill: '#b9c0c8',
+        stroke: '#24201c',
+        lineWidth: 1,
+      });
+
+      // Ø80 mm magnetic foot pad (radius = 0.04 m)
+      const footRadius = 0.04;
+      const padTop = v3Add(leg.sole, v3Scale(leg.soleNormal, 0.016));
+
+      if (leg.support) {
+        // Glowing emerald outer magnetic flux halo on steel surface
+        scene.addDisc(
+          v3Add(leg.sole, v3Scale(leg.soleNormal, 0.002)),
+          leg.soleNormal,
+          footRadius * 1.48,
+          {
+            fill: 'rgba(46, 166, 122, 0.22)',
+            stroke: 'rgba(46, 166, 122, 0.72)',
+            lineWidth: 1.4,
+            segments: 20,
+            depthBias: 0.03,
+          }
+        );
+        // Solid magnetic housing cylinder
+        scene.addCylinder(leg.sole, padTop, footRadius, 14, {
+          rgb: [46, 166, 122],
+          stroke: 'rgba(182, 245, 219, 0.45)',
+          lineWidth: 0.65,
+          specular: 0.4,
+          caps: true,
+        });
+      } else {
+        // Lifted / swinging foot: warm amber housing + drop shadow projection onto surface
+        const shadowPos = toDisplay([leg.soleRaw[0], leg.soleRaw[1], 0.002]);
+        scene.addSeg(leg.sole, shadowPos, {
+          stroke: 'rgba(226, 169, 91, 0.5)',
+          lineWidth: 1.15,
+          dash: [3, 3],
+        });
+        scene.addDisc(shadowPos, rotDisplay([0, 0, 1]), footRadius * 0.92, {
+          fill: 'rgba(226, 169, 91, 0.14)',
+          stroke: 'rgba(226, 169, 91, 0.52)',
+          lineWidth: 1.1,
+          segments: 16,
+          depthBias: 0.03,
+        });
+        scene.addCylinder(leg.sole, padTop, footRadius, 14, {
+          rgb: [226, 169, 91],
+          stroke: 'rgba(255, 236, 198, 0.55)',
+          lineWidth: 0.7,
+          specular: 0.45,
+          caps: true,
+        });
+      }
+    }
+
+    // Painter's-algorithm sorted render
+    scene.render('solid');
+
+    // Crisp viewport overlay labels (mode badge + wall inclination readout)
+    const ctx = scene.ctx;
+    ctx.save();
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(243, 230, 207, 0.72)';
+    const inclDeg = Math.round((wallAngle * 180) / Math.PI);
+    ctx.fillText(
+      `RK-60 · ${modeData.label || activeCmd} · INCLINATION ${inclDeg}°`,
+      14,
+      22
+    );
+    if (wallFactor > 0.5) {
+      ctx.fillStyle = 'rgba(226, 169, 91, 0.78)';
+      ctx.fillText('g = 9.81 m/s² ↓  (236 N/foot mag lock)', 14, 38);
+    }
+    ctx.fillStyle = 'rgba(215, 176, 122, 0.48)';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('Drag to orbit · Shift+Scroll zoom · Dbl-click reset', scene.width - 14, scene.height - 12);
+    ctx.restore();
+
+    // --- Update Live DOM HUD ---
+    if (phaseEl) phaseEl.textContent = frame.p;
+    if (timeEl) timeEl.textContent = `${playTime.toFixed(2)}s`;
+
+    const nGrounded = grounded.length;
+    if (interlockEl) {
+      if (nGrounded === 4) {
+        interlockEl.textContent = '4/4 MAGNETS LOCKED · SAFE';
+        interlockEl.dataset.state = 'safe';
+      } else if (nGrounded >= 3) {
+        interlockEl.textContent = '3-OF-4 MAGNET LOCK: SAFE';
+        interlockEl.dataset.state = 'safe';
+      } else {
+        interlockEl.textContent = `INTERLOCK WARNING (${nGrounded}/4)`;
+        interlockEl.dataset.state = 'warn';
+      }
+    }
+
+    for (let i = 0; i < legStates.length; i++) {
+      const leg = legStates[i];
+      const pill = magPills[leg.name];
+      if (pill) {
+        pill.classList.toggle('mag-on', leg.support);
+        pill.classList.toggle('mag-off', !leg.support);
+      }
+      const row = telCells[leg.name];
+      if (row) {
+        if (row.dot) row.dot.style.background = leg.support ? '#2ea67a' : '#e2a95b';
+        const fmtDeg = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}°`;
+        if (row.q0) row.q0.textContent = fmtDeg(leg.q0);
+        if (row.q1) row.q1.textContent = fmtDeg(leg.q1);
+        if (row.q2) row.q2.textContent = fmtDeg(leg.q2);
+      }
+    }
+  }
+
+  // Main animation loop (CPU-conscious: idles when scrolled out of view)
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (isVisible || needsRender) {
+      renderFrame(dt);
+      needsRender = false;
+    }
+    requestAnimationFrame(tick);
+  }
+  renderFrame(0);
+  requestAnimationFrame(tick);
+}
