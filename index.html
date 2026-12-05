@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>白龍王 — Robotics, Research & Side Quests</title>
+<meta name="description" content="Personal site of 白龍王, CS Master's student at Fudan University working on vision-language-action policies for robotic manipulation.">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="#top">龍<span class="brand-dot">.</span></a>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="#about">About</a>
+    <a href="#research">Research</a>
+    <a href="#experience">Experience</a>
+    <a href="#stack">Stack</a>
+    <a href="#life">Beyond work</a>
+    <a href="#contact" class="nav-cta">Contact</a>
+  </nav>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-media">
+      <img src="assets/hero-robot.png" alt="Concept visual of a robotic arm folding paper in a laboratory">
+      <div class="hero-scrim"></div>
+    </div>
+    <div class="hero-inner">
+      <p class="hero-eyebrow reveal">Fudan University · Shanghai</p>
+      <h1 class="hero-title reveal">白龍王<span class="hero-title-dot">.</span></h1>
+      <p class="hero-subtitle reveal">CS Master's student building policies that let robots<br class="desktop-only"> handle the things that refuse to behave.</p>
+      <p class="hero-focus reveal">Vision-language-action · Robotic manipulation · Origami folding</p>
+      <div class="hero-actions reveal">
+        <a href="#experience" class="btn btn-solid">Explore my experience</a>
+        <a href="#contact" class="btn btn-ghost">Get in touch</a>
+      </div>
+    </div>
+    <a href="#about" class="scroll-hint" aria-label="Scroll to about section">
+      <span class="scroll-line"></span>
+      <span>Scroll</span>
+    </a>
+    <p class="image-note hero-note">Concept visual · not a photograph of my work</p>
+  </section>
+
+  <!-- AT A GLANCE -->
+  <section class="glance" aria-label="At a glance">
+    <div class="glance-grid">
+      <div class="glance-item reveal"><span class="glance-num">23</span><span class="glance-label">Years old</span></div>
+      <div class="glance-item reveal"><span class="glance-num">2</span><span class="glance-label">Universities · Shanghai &amp; Taiwan, China</span></div>
+      <div class="glance-item reveal"><span class="glance-num">7.5</span><span class="glance-label">IELTS · English</span></div>
+      <div class="glance-item reveal"><span class="glance-num">∞</span><span class="glance-label">Side quests started</span></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="section-head reveal">
+      <p class="eyebrow">01 — About</p>
+      <h2 class="section-title">背景 <span class="title-en">/ Background</span></h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy reveal">
+        <p class="lead">I'm a 23-year-old CS Master's student at Fudan University in Shanghai, with a Bachelor's in Mechanical / Opto-Mechatronics Engineering from NCU in Taiwan, China.</p>
+        <p>My research focuses on Vision-Language-Action (VLA) and VLM policies for robotic manipulation — specifically deformable objects and thin-sheet origami folding. It's the kind of problem where the physics is messy, the margins are thin, and a "simple" fold can fail in a dozen interesting ways. That's what makes it worth working on.</p>
+        <p>I move between code, hardware, and a soldering iron without much ceremony. If a project needs a model, a motor controller, or a rough CAD sketch, I'd rather build a first version than debate the perfect one.</p>
+      </div>
+      <aside class="about-aside reveal">
+        <div class="aside-block">
+          <h3 class="aside-title">Languages</h3>
+          <ul class="lang-list">
+            <li><span class="lang-name">繁體中文</span><span class="lang-level">Native</span></li>
+            <li><span class="lang-name">English</span><span class="lang-level">Fluent · IELTS 7.5 / TOEIC 955</span></li>
+            <li><span class="lang-name">日本語</span><span class="lang-level">JLPT N2</span></li>
+            <li><span class="lang-name">Tiếng Việt</span><span class="lang-level">Conversational</span></li>
+          </ul>
+        </div>
+        <div class="aside-block">
+          <h3 class="aside-title">How I work</h3>
+          <p class="aside-text">Fast iteration, big-picture brainstorming, and a high tolerance for unfinished ideas. I start a lot of ambitious side quests — some succeed, many don't, and I'm fine with that.</p>
+          <p class="aside-text">Direct and candid, no corporate fluff. Push back if an idea has technical flaws or is over-scoped — that's more useful than agreement.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section class="section section-tint" id="research">
+    <div class="section-head reveal">
+      <p class="eyebrow">02 — Research</p>
+      <h2 class="section-title">研究 <span class="title-en">/ What I work on</span></h2>
+    </div>
+    <div class="research-layout">
+      <div class="research-visual reveal">
+        <img src="assets/hero-robot.png" alt="Concept visual of precise robotic manipulation">
+        <p class="image-note">Concept visual · not a photograph of my research</p>
+      </div>
+      <div class="research-cards">
+        <article class="research-card reveal">
+          <span class="card-index">01</span>
+          <h3>VLA &amp; VLM policies</h3>
+          <p>Vision-language-action models that translate perception and instruction into robot motion.</p>
+        </article>
+        <article class="research-card reveal">
+          <span class="card-index">02</span>
+          <h3>Deformable objects</h3>
+          <p>Manipulation where the object changes shape as you touch it — no fixed geometry to rely on.</p>
+        </article>
+        <article class="research-card reveal">
+          <span class="card-index">03</span>
+          <h3>Thin-sheet origami</h3>
+          <p>Precision folding of thin material: a tight testbed for contact, planning, and control.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="section" id="experience">
+    <div class="section-head reveal">
+      <p class="eyebrow">03 — Experience</p>
+      <h2 class="section-title">閱歷 <span class="title-en">/ Selected experiences</span></h2>
+      <p class="section-intro">Three chapters I'm putting together. Details are still being collected — placeholders are marked clearly and will be replaced with facts, not guesses.</p>
+    </div>
+
+    <article class="experience-row reveal">
+      <div class="experience-text">
+        <p class="exp-tag">Shanghai · Port</p>
+        <h3>上海港</h3>
+        <p class="exp-placeholder">Story in progress. Add the project or competition name, your role, dates, and what you delivered.</p>
+        <ul class="exp-prompt">
+          <li>What was the challenge or brief?</li>
+          <li>What did you personally build or decide?</li>
+          <li>What was the outcome — a result, a demo, a lesson?</li>
+        </ul>
+      </div>
+      <div class="experience-media">
+        <img src="assets/shanghai-port.png" alt="Concept visual of a container port at golden hour">
+        <p class="image-note">Concept visual · not a photograph of the actual event</p>
+      </div>
+    </article>
+
+    <article class="experience-row experience-row-reverse reveal">
+      <div class="experience-text">
+        <p class="exp-tag">Competition · Documentation</p>
+        <h3>文件的競賽</h3>
+        <p class="exp-placeholder">Details to be confirmed. I've left the original name exactly as you wrote it — tell me the official title and I'll correct it.</p>
+        <ul class="exp-prompt">
+          <li>Official competition name and year?</li>
+          <li>Team size and your responsibility?</li>
+          <li>Did you win anything, or is participation the point?</li>
+        </ul>
+      </div>
+      <div class="experience-media">
+        <img src="assets/sidequests.png" alt="Concept visual of sketches and prototypes on a desk">
+        <p class="image-note">Concept visual · not a photograph of the actual competition</p>
+      </div>
+    </article>
+
+    <article class="experience-row reveal">
+      <div class="experience-text">
+        <p class="exp-tag">FIRST Robotics Competition</p>
+        <h3>FRC 經歷</h3>
+        <p class="exp-placeholder">FRC is a good fit for this site — it's engineering under a clock. Once you find the records, I'll fill in team, season, role, and results.</p>
+        <ul class="exp-prompt">
+          <li>Which team and which season(s)?</li>
+          <li>Were you on controls, mechanical, programming, or strategy?</li>
+          <li>Any events, awards, or a robot you're proud of?</li>
+        </ul>
+      </div>
+      <div class="experience-media">
+        <img src="assets/frc-robot.png" alt="Concept visual of a robotics competition">
+        <p class="image-note">Concept visual · not a photograph of my actual team</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- STACK -->
+  <section class="section section-tint" id="stack">
+    <div class="section-head reveal">
+      <p class="eyebrow">04 — Stack</p>
+      <h2 class="section-title">工具 <span class="title-en">/ Tools I reach for</span></h2>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-col reveal">
+        <h3>Code</h3>
+        <div class="tags"><span>Python</span><span>C</span><span>Java</span></div>
+      </div>
+      <div class="stack-col reveal">
+        <h3>Systems</h3>
+        <div class="tags"><span>Linux — Mint / Kali</span><span>Raspberry Pi</span><span>YOLO</span></div>
+      </div>
+      <div class="stack-col reveal">
+        <h3>Make</h3>
+        <div class="tags"><span>Unity</span><span>SolidWorks</span><span>AutoCAD</span><span>PID control</span><span>Electronics &amp; soldering</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIFE -->
+  <section class="section" id="life">
+    <div class="section-head reveal">
+      <p class="eyebrow">05 — Beyond work</p>
+      <h2 class="section-title">生活 <span class="title-en">/ Side quests</span></h2>
+      <p class="section-intro">Interdisciplinary prototyping and creative experiments — AI video storyboards, children's coloring books, indie game ideas, wearable tech concepts. Plus the things that keep me honest away from a screen.</p>
+    </div>
+    <div class="life-layout">
+      <div class="life-list">
+        <div class="life-item reveal"><span class="life-num">01</span><div><h3>Sim racing</h3><p>Manual H-pattern. Dirt Rally 2.0, Assetto Corsa, GT7.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">02</span><div><h3>Golf</h3><p>Working on the short game. Chasing a break-90, then 80.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">03</span><div><h3>Badminton</h3><p>Competitive, and a good excuse to stay quick on my feet.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">04</span><div><h3>Games of strategy</h3><p>Chess, Mahjong, Avalon — social deduction and long games.</p></div></div>
+        <div class="life-item reveal"><span class="life-num">05</span><div><h3>Markets</h3><p>Crypto and equities, tracked with curiosity more than conviction.</p></div></div>
+      </div>
+      <div class="life-visual reveal">
+        <img src="assets/sidequests.png" alt="Concept visual of creative prototypes on a desk">
+        <p class="image-note">Concept visual · not my actual desk</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
+    <div class="contact-inner reveal">
+      <p class="eyebrow">06 — Contact</p>
+      <h2 class="contact-title">Let's build<br>the rough first version.</h2>
+      <p class="contact-copy">Open to research collaborations, robotics projects, and ambitious side quests. Direct messages welcome — no formal introduction needed.</p>
+      <div class="contact-links">
+        <a href="mailto:your.email@example.com" class="contact-link">Email <span>↗</span></a>
+        <a href="https://github.com/" class="contact-link" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+        <a href="https://www.linkedin.com/" class="contact-link" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+      </div>
+      <p class="contact-placeholder">Contact links are placeholders — send me the real ones and I'll swap them in.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>白龍王 · Fudan University · Shanghai</p>
+  <p>Concept visuals are AI-generated illustrations, not photographs of real places, events, or work.</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
