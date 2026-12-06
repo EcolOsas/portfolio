@@ -32,7 +32,6 @@
   <div class="fx-layer fx-grain" aria-hidden="true"></div>
   <div class="lb-bar lb-top" aria-hidden="true"></div>
   <div class="lb-bar lb-bot" aria-hidden="true"></div>
-  <div id="prog" aria-hidden="true"></div>
   <div id="cur" aria-hidden="true"></div>
 
   <!-- TOP PERIPHERAL CHROME -->
@@ -53,15 +52,10 @@
     </div>
   </header>
 
-  <!-- RIGHT SCROLL PROGRESS RAIL -->
-  <div class="scroll-rail" aria-hidden="true">
-    <div class="scroll-rail-fill" id="scrollProgress"></div>
-  </div>
-
   <!-- ANAMORPHIC HUD CORNERS & CHAPTER NAV DOTS -->
   <div class="br-hud-corner br-hud-bl" aria-hidden="true">31.2304°N · 121.4737°E · <b>SHANGHAI</b></div>
-  <div class="br-hud-corner br-hud-br" aria-hidden="true">REEL <b id="hudReel">01</b> / 06</div>
-  <nav class="br-dots" id="brDots" aria-label="Chapter quick navigation"></nav>
+  <div class="br-hud-corner br-hud-br" aria-hidden="true">REEL <b id="hudReel">01</b> / 08</div>
+  <nav class="chapter-strip" id="brDots" aria-label="Chapter quick navigation"></nav>
 
   <!-- FULLSCREEN SPLIT NAV OVERLAY -->
   <div id="navOverlay" class="nav-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Site navigation">
@@ -107,8 +101,8 @@
         <h1 class="hero-title">白龍王<span>.</span></h1>
         <p class="hero-sub" data-i18n="hero.sub">Robotics, VLA manipulation &amp; physical hardware — built from CAD to closed-loop control.</p>
         <div class="hero-actions">
-          <a href="#rk60-explode" class="btn-primary" data-i18n="hero.cta">Explore 3D Labs →</a>
-          <a href="#contact" class="btn-outline" data-i18n="hero.contact">Contact</a>
+          <a href="#rk60-explode" id="watchReel" class="btn-primary" data-i18n="hero.cta">Watch the RK-60 reel →</a>
+          <button id="browseProjects" type="button" class="btn-outline" aria-controls="navOverlay" aria-haspopup="dialog" aria-expanded="false" data-i18n="hero.browse">Browse projects</button>
         </div>
       </div>
 
@@ -557,6 +551,22 @@
         <p class="chapter-one-liner" data-i18n="tel.sub">National Finalist · 54.5 kg omnidirectional frisbee turret upgraded with RPi 5 YOLOv11n + PID tracking.</p>
       </div>
 
+      <div class="build-study">
+        <figure class="chassis-study">
+          <div class="chassis-frame">
+            <img src="assets/media/tel-cad-full.jpg" loading="lazy" alt="Three-quarter CAD view of the Central D chassis">
+            <div class="chassis-photo"><img src="assets/media/tel-robot-full.jpg" loading="lazy" alt="Front view of the built chassis"></div>
+            <div class="chassis-divider" aria-hidden="true">↔</div>
+            <input id="chassisWipe" type="range" min="0" max="100" value="50" aria-labelledby="chassisCompare">
+          </div>
+          <figcaption><span data-i18n="cd.built">Built chassis</span><span id="chassisCompare" class="sr-chapter" data-i18n="cd.compare">Compare the chassis views</span><span data-i18n="cd.model">SolidWorks assembly</span></figcaption>
+        </figure>
+        <figure class="rear-study">
+          <img src="assets/media/tel-wiring-rear.jpg" loading="lazy" alt="Power and control wiring behind Central D" data-lightbox data-i18n-caption="cd.rearText">
+          <figcaption><h3 data-i18n="cd.rear">Behind the rear panel</h3><p data-i18n="cd.rearText">The RoboRIO, power distribution hub and two 12 V batteries share the rear of the chassis.</p></figcaption>
+        </figure>
+      </div>
+
       <!-- STAGE A: INTERACTIVE LAB SWITCHER (CAD + PID) -->
       <div class="stage-shell workbench" data-workbench="tel">
         <div class="stage-topbar">
@@ -624,7 +634,7 @@
                   <span class="hud-chip hud-ok" id="pidStatus">LOCKED</span>
                 </div>
                 <div class="stage-hud-bottom">
-                  <span class="hud-hint" data-i18n="tel.pidHint">Drag target in FOV</span>
+                  <span class="hud-hint" data-i18n="tel.pidHint">Auto Runner</span>
                 </div>
               </div>
 
@@ -635,7 +645,6 @@
                     <button class="ctrl-btn active" id="pidPresetReal" type="button" data-i18n="tel.pidReal">Real Kp=0.006</button>
                     <button class="ctrl-btn" id="pidPresetOsc" type="button" data-i18n="tel.pidOsc">Oscillate</button>
                   </div>
-                  <button class="ctrl-btn ctrl-btn-wide" id="autoMoveTargetBtn" type="button" aria-pressed="false" data-i18n="tel.pidAuto">Auto Runner</button>
                 </div>
 
                 <div class="dock-group">
@@ -655,23 +664,21 @@
                 </div>
 
                 <div class="dock-group">
-                  <span class="dock-label" data-i18n="tel.pidBallistics">FLYWHEEL &amp; PITCH</span>
-                  <div class="slider-row">
-                    <label for="turretPitch"><span data-i18n="tel.pidPitch">Pitch</span> <strong id="turretPitchVal">15°</strong></label>
-                    <input type="range" id="turretPitch" class="ctrl-range" min="0" max="30" step="1" value="15">
-                  </div>
-                  <div class="dock-row">
-                    <button class="ctrl-btn flywheel-btn" type="button" data-preset="70">70%</button>
-                    <button class="ctrl-btn flywheel-btn active" type="button" data-preset="80">80%</button>
-                    <button class="ctrl-btn flywheel-btn" type="button" data-preset="90">90%</button>
-                  </div>
-                  <button class="ctrl-btn ctrl-btn-wide btn-fire" id="fireFrisbeeBtn" type="button" data-i18n="tel.pidFire">Fire Frisbee ↗</button>
+                  <a class="ctrl-btn" href="#ring-court" data-i18n="game.open">Play nine rings ↓</a>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <article class="arcade-card" id="ring-court" aria-labelledby="courtTitle">
+        <header><h3 id="courtTitle" data-i18n="game.court">Nine-ring court</h3><div class="arcade-score"><span data-i18n="game.stock">Rings left</span> <b id="ringStock">9</b> <span data-i18n="game.score">Hoops hit</span> <b id="ringScore">0</b></div></header>
+        <canvas id="ringCanvas" tabindex="0" aria-labelledby="courtTitle" aria-describedby="ringHelp"></canvas>
+        <footer><p id="ringHelp" data-i18n="game.instructions">Aim with the arrows or tap the court. Launch nine rings and catch the late left hook.</p>
+          <div class="arcade-actions"><div class="aim-pad"><button type="button" data-dir="left" aria-labelledby="dir-left"><span aria-hidden="true">←</span><span class="sr-chapter" id="dir-left" data-i18n="game.left">Aim left</span></button><button type="button" data-dir="up" aria-labelledby="dir-up"><span aria-hidden="true">↑</span><span class="sr-chapter" id="dir-up" data-i18n="game.up">Aim up</span></button><button type="button" data-dir="down" aria-labelledby="dir-down"><span aria-hidden="true">↓</span><span class="sr-chapter" id="dir-down" data-i18n="game.down">Aim down</span></button><button type="button" data-dir="right" aria-labelledby="dir-right"><span aria-hidden="true">→</span><span class="sr-chapter" id="dir-right" data-i18n="game.right">Aim right</span></button></div>
+          <button class="arcade-primary" id="fireFrisbeeBtn" type="button" data-i18n="game.fire">Launch ring</button><button id="ringReset" type="button" data-i18n="game.reload">New rack</button></div></footer>
+      </article>
 
       <!-- STAGE B: HOVER FILMSTRIP SHOWCASE -->
       <div class="filmstrip-showcase" data-showcase="tel">
@@ -812,12 +819,12 @@
 
         <div class="h-gallery">
           <figure class="h-card wide">
-            <img src="assets/media/frc-field-6998.jpg" alt="FRC Team 6998 robot on field with Limelight LEDs" data-lightbox data-i18n-caption="frc.c0" data-caption="Robot 6998 on field with glowing green Limelight targeting LEDs." loading="lazy">
-            <figcaption data-i18n="frc.c0">Robot 6998 on field with glowing green Limelight targeting LEDs.</figcaption>
+            <img src="assets/media/frc-workshop-code.jpg" alt="Debugging LabVIEW drivetrain code in NNKIEH workshop" data-lightbox data-i18n-caption="frc.c1" data-caption="In the NNKIEH workshop, I worked on the LabVIEW drivetrain code for 6998. The robot is on the bench behind me." loading="lazy">
+            <figcaption data-i18n="frc.c1">In the NNKIEH workshop, I worked on the LabVIEW drivetrain code for 6998. The robot is on the bench behind me.</figcaption>
           </figure>
           <figure class="h-card wide">
-            <img src="assets/media/frc-workshop-code.jpg" alt="Debugging LabVIEW drivetrain code in NNKIEH workshop" data-lightbox data-i18n-caption="frc.c1" data-caption="Debugging LabVIEW &amp; OpenCV in the NNKIEH workshop behind Robot 6998." loading="lazy">
-            <figcaption data-i18n="frc.c1">Debugging LabVIEW &amp; OpenCV in the NNKIEH workshop behind Robot 6998.</figcaption>
+            <img src="assets/media/frc-field-6998.jpg" alt="FRC Team 6998 robot on field with Limelight LEDs" data-lightbox data-i18n-caption="frc.c0" data-caption="Robot 6998 on field with glowing green Limelight targeting LEDs." loading="lazy">
+            <figcaption data-i18n="frc.c0">Robot 6998 on field with glowing green Limelight targeting LEDs.</figcaption>
           </figure>
           <figure class="h-card tall">
             <img src="assets/media/frc-trophies.jpg" alt="2020 FRC Taichung 5G Regional Winner and Judges Award trophies" data-lightbox data-i18n-caption="frc.c2" data-caption="2020 Taichung 5G Regional Winner &amp; Judges Award wooden trophies." loading="lazy">
@@ -865,8 +872,23 @@
         <h2 class="chapter-mega" data-i18n="res.title">MANIPULATION &amp; CAD</h2>
       </div>
 
+      <article class="shell-study" id="kansai">
+        <div class="shell-stage"><canvas id="shellCanvas" role="img" aria-labelledby="eggTitle eggStudy"></canvas></div>
+        <div class="shell-notes">
+          <p class="chapter-kicker" data-i18n="egg.label">Kansai University · July 2025</p>
+          <h3 id="eggTitle" data-i18n="egg.title">A “K” on an eggshell</h3>
+          <p data-i18n="egg.text">I used Lie-group inverse kinematics to guide a three-joint Dynamixel XL-430 arm across an eggshell. Turn the view sideways to see how the tip follows the curve.</p>
+          <p class="shell-meta" id="eggStudy" data-i18n="egg.model">Illustrated path study</p>
+          <div class="shell-controls">
+            <label><span data-i18n="egg.stroke">Pen stroke</span><input id="eggStroke" type="range" min="0" max="100" step=".1" value="100"></label>
+            <label><span data-i18n="egg.view">Viewing angle</span><input id="eggView" type="range" min="-48" max="48" value="14"></label>
+            <button class="btn-outline" id="eggPlay" type="button" data-i18n="egg.play">Draw the K</button>
+          </div>
+        </div>
+      </article>
+
       <div class="atelier-split">
-        <!-- Left: Livox LiDAR + 4 Research Rows -->
+        <!-- Left: Livox LiDAR + Research Rows -->
         <div class="atelier-panel">
           <figure class="atelier-media">
             <img src="assets/media/livox-lidar-top.jpg" alt="Livox 3D LiDAR top-down lab point cloud" data-lightbox data-i18n-caption="res.lidarCap" data-caption="Real Livox 3D LiDAR lab scan (0.45–0.75 m height colormap)." loading="lazy">
@@ -892,13 +914,6 @@
               <div>
                 <h3 data-i18n="res.r3t">Thin-Sheet Origami</h3>
                 <p data-i18n="res.r3s">Contact-rich planning, creasing &amp; tight error margins.</p>
-              </div>
-            </div>
-            <div class="res-row">
-              <span class="res-idx">04</span>
-              <div>
-                <h3 data-i18n="res.r4t">Kansai Univ. Lab (2025.07)</h3>
-                <p data-i18n="res.r4s">3-DOF Dynamixel XL-430 Lie-group IK drawing "K" on a curved egg.</p>
               </div>
             </div>
           </div>
@@ -942,13 +957,21 @@
       </div>
 
       <!-- BEYOND THE LAB -->
-      <div id="life" class="beyond-band">
+      <div id="life" class="beyond-band" data-dot="PLAY" data-section-key="sec.life">
         <div class="chapter-bar">
           <p class="chapter-kicker" data-i18n="life.kicker">/05 · STACK &amp; BEYOND</p>
-          <h2 class="chapter-mega" data-i18n="life.title">TOOLS &amp; SIDE QUESTS</h2>
+          <h2 class="chapter-mega"><span data-i18n="life.title">TOOLS &amp; SIDE QUESTS</span><span class="golf-period">.</span></h2>
           <p class="chapter-one-liner" data-i18n="life.aboutLine">23 · Fudan CS M.S. (ex-NCU ME) · Fast iteration, candid peer pushback, zero corporate fluff.</p>
         </div>
 
+        <article class="arcade-card" id="putting-green" aria-labelledby="puttTitle">
+          <header><h3 id="puttTitle" data-i18n="game.putt">Putt with me</h3><strong id="puttResult" role="status" data-i18n="game.ready">Ready to putt</strong></header>
+          <canvas id="golfCanvas" role="img" aria-labelledby="puttTitle"></canvas>
+          <footer><p data-i18n="game.golfTip">Hold the button or Space. Release when the meter reaches the gold band.</p><div class="putt-controls">
+            <button id="puttHold" class="arcade-primary" type="button" data-i18n="game.hold">Hold to putt</button><div class="power-group"><div><span data-i18n="game.power">Power</span> <output id="powerText">0%</output></div>
+            <div class="power-track" aria-hidden="true"><i id="powerFill"></i><i class="power-zone"></i></div></div>
+          </div></footer>
+        </article>
         <div class="beyond-grid">
           <figure class="beyond-photo">
             <img src="assets/media/golf-swing.jpg" alt="Outdoor golf practice" data-lightbox data-i18n-caption="life.golfCap" data-caption="Chasing break-90, then 80." loading="lazy">
@@ -1007,7 +1030,7 @@
     </section>
 
     <!-- /05 CONTACT -->
-    <section id="contact" class="contact-band" data-section-key="sec.s05">
+    <section id="contact" class="contact-band" data-dot="CONTACT" data-section-key="sec.s05">
       <div class="contact-inner">
         <p class="chapter-kicker" data-i18n="contact.kicker">/06 · CONTACT</p>
         <h2 class="contact-mega" data-i18n="contact.title">LET'S BUILD.</h2>

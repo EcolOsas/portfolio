@@ -306,18 +306,13 @@ function initPidTurretSandbox() {
   const kpSlider = document.getElementById('pidKp');
   const kiSlider = document.getElementById('pidKi');
   const kdSlider = document.getElementById('pidKd');
-  const pitchSlider = document.getElementById('turretPitch');
 
   const kpValEl = document.getElementById('pidKpVal');
   const kiValEl = document.getElementById('pidKiVal');
   const kdValEl = document.getElementById('pidKdVal');
-  const pitchValEl = document.getElementById('turretPitchVal');
 
   const presetRealBtn = document.getElementById('pidPresetReal');
   const presetOscBtn = document.getElementById('pidPresetOsc');
-  const flywheelBtns = Array.from(document.querySelectorAll('.flywheel-btn[data-preset]'));
-  const fireBtn = document.getElementById('fireFrisbeeBtn');
-  const autoMoveBtn = document.getElementById('autoMoveTargetBtn');
 
   const errValEl = document.getElementById('pidErrorVal');
   const yawValEl = document.getElementById('pidYawVal');
@@ -328,8 +323,6 @@ function initPidTurretSandbox() {
     kp: kpSlider ? parseFloat(kpSlider.value) || 0.006 : 0.006,
     ki: kiSlider ? parseFloat(kiSlider.value) || 0.0 : 0.0,
     kd: kdSlider ? parseFloat(kdSlider.value) || 0.0 : 0.0,
-    pitchDeg: pitchSlider ? parseFloat(pitchSlider.value) || 15 : 15,
-    flywheelPct: 80,
 
     // World angles (degrees): camera is mounted on turret so error_px = (targetDeg - turretYawDeg) * PX_PER_DEG
     targetWorldDeg: 18,
@@ -342,26 +335,13 @@ function initPidTurretSandbox() {
     latencyQueue: [180, 180],
     yoloTickAccum: 0,
 
-    autoMove: false,
     autoTime: 0,
-    draggingTarget: false,
 
     // Oscilloscope history of target_offset_x (px)
     history: new Array(180).fill(0),
     oscillationSignChanges: 0,
 
-    // Active launched frisbees in ballistic panel
-    frisbees: [],
-    muzzleFlash: 0,
-    lastShotRangeM: 0,
   };
-
-  // Detect active flywheel button if pre-marked
-  const initFwBtn = flywheelBtns.find((b) => b.classList.contains('active'));
-  if (initFwBtn) {
-    const parsed = parseFloat(initFwBtn.dataset.preset);
-    if (!Number.isNaN(parsed)) state.flywheelPct = parsed;
-  }
 
   const FOV_DEG = 64;
   const PX_PER_DEG = 640 / FOV_DEG; // 10 px / deg
@@ -370,7 +350,6 @@ function initPidTurretSandbox() {
     if (kpValEl) kpValEl.textContent = state.kp.toFixed(4);
     if (kiValEl) kiValEl.textContent = state.ki.toFixed(4);
     if (kdValEl) kdValEl.textContent = state.kd.toFixed(4);
-    if (pitchValEl) pitchValEl.textContent = `${Math.round(state.pitchDeg)}°`;
   };
   syncControlReadouts();
 
@@ -419,89 +398,11 @@ function initPidTurretSandbox() {
       syncControlReadouts();
     });
   }
-  if (pitchSlider) {
-    pitchSlider.addEventListener('input', () => {
-      state.pitchDeg = parseFloat(pitchSlider.value) || 0;
-      syncControlReadouts();
-    });
-  }
-
   if (presetRealBtn) {
     presetRealBtn.addEventListener('click', () => applyPreset(0.006, 0.0, 0.0, true));
   }
   if (presetOscBtn) {
     presetOscBtn.addEventListener('click', () => applyPreset(0.0145, 0.0012, 0.0, false));
-  }
-
-  flywheelBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const val = parseFloat(btn.dataset.preset);
-      if (!Number.isNaN(val)) {
-        state.flywheelPct = val;
-        flywheelBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      }
-    });
-  });
-
-  if (autoMoveBtn) {
-    autoMoveBtn.addEventListener('click', () => {
-      state.autoMove = !state.autoMove;
-      autoMoveBtn.classList.toggle('active', state.autoMove);
-      autoMoveBtn.setAttribute('aria-pressed', state.autoMove ? 'true' : 'false');
-    });
-  }
-
-  // Ballistics helper: curved-track jelly-wheel launcher physics (initial speed + gyroscopic lift)
-  function computeBallisticsParams() {
-    const fwNorm = clamp(state.flywheelPct / 100, 0.5, 1.0);
-    const v0 = 4.2 + fwNorm * 8.4; // ~10.1 / 10.9 / 11.8 m/s at 70 / 80 / 90%
-    const spinRpm = Math.round(900 + fwNorm * 1950);
-    const pitchRad = (state.pitchDeg * Math.PI) / 180;
-    const gEff = 9.81 * (0.72 - 0.14 * fwNorm); // aerodynamic lift from curved-track disc spin
-    const drag = 0.085;
-    return { v0, spinRpm, pitchRad, gEff, drag };
-  }
-
-  function simulateTrajectoryPoints() {
-    const { v0, pitchRad, gEff, drag } = computeBallisticsParams();
-    let x = 0;
-    let y = 0.42; // launcher muzzle height (m)
-    let vx = v0 * Math.cos(pitchRad);
-    let vy = v0 * Math.sin(pitchRad);
-    const pts = [{ x, y, t: 0 }];
-    const dt = 0.02;
-    for (let step = 0; step < 180; step++) {
-      const spd = Math.hypot(vx, vy);
-      vx -= drag * spd * vx * dt;
-      vy -= (gEff + drag * spd * vy * 0.4) * dt;
-      x += vx * dt;
-      y += vy * dt;
-      pts.push({ x, y: Math.max(0, y), t: (step + 1) * dt });
-      if (y <= 0 || x > 14) break;
-    }
-    return pts;
-  }
-
-  function fireFrisbee() {
-    const { v0, spinRpm, pitchRad, gEff, drag } = computeBallisticsParams();
-    state.frisbees.push({
-      x: 0,
-      y: 0.42,
-      vx: v0 * Math.cos(pitchRad),
-      vy: v0 * Math.sin(pitchRad),
-      gEff,
-      drag,
-      spinRpm,
-      age: 0,
-      trail: [{ x: 0, y: 0.42 }],
-      landed: false,
-    });
-    if (state.frisbees.length > 5) state.frisbees.shift();
-    state.muzzleFlash = 1.0;
-  }
-
-  if (fireBtn) {
-    fireBtn.addEventListener('click', fireFrisbee);
   }
 
   // Canvas high-DPI sizing
@@ -548,60 +449,12 @@ function initPidTurretSandbox() {
     fpsCap: window.innerWidth < 768 ? 30 : 0,
   });
 
-  // Pointer / touch horizontal drag inside top camera viewport to reposition target smoothly
-  canvas.style.cursor = 'crosshair';
-  canvas.style.touchAction = 'pan-y';
-  let activePointerId = null;
-
-  const setTargetFromPointer = (clientX) => {
-    const rect = canvas.getBoundingClientRect();
-    const relX = clamp((clientX - rect.left) / Math.max(1, rect.width), 0.06, 0.94);
-    // Map normalized x in [0.06..0.94] to world bearing in [-28..+28 deg]
-    const bearingDeg = (relX - 0.5) * 60;
-    state.targetWorldDeg = clamp(bearingDeg, -29, 29);
-  };
-
-  canvas.addEventListener('pointerdown', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
-    if (relY > 0.72) return; // bottom strip is telemetry/ballistics
-    activePointerId = e.pointerId;
-    state.draggingTarget = true;
-    state.autoMove = false;
-    if (autoMoveBtn) {
-      autoMoveBtn.classList.remove('active');
-      autoMoveBtn.setAttribute('aria-pressed', 'false');
-    }
-    setTargetFromPointer(e.clientX);
-    try {
-      canvas.setPointerCapture(e.pointerId);
-    } catch (_) {}
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!state.draggingTarget || e.pointerId !== activePointerId) return;
-    setTargetFromPointer(e.clientX);
-  });
-
-  const endPointer = (e) => {
-    if (e.pointerId !== activePointerId) return;
-    state.draggingTarget = false;
-    activePointerId = null;
-    try {
-      canvas.releasePointerCapture(e.pointerId);
-    } catch (_) {}
-  };
-  canvas.addEventListener('pointerup', endPointer);
-  canvas.addEventListener('pointercancel', endPointer);
-
   // Physics step (fixed 120 Hz sub-stepping for rock-solid PID stability)
   function stepPhysics(dt) {
-    if (state.autoMove && !state.draggingTarget) {
-      state.autoTime += dt;
-      // Smooth athletic lateral runner across FOV
-      state.targetWorldDeg =
-        Math.sin(state.autoTime * 0.95) * 20 + Math.sin(state.autoTime * 2.1) * 5.5;
-    }
+    state.autoTime += dt;
+    // Smooth athletic lateral runner across FOV
+    state.targetWorldDeg =
+      Math.sin(state.autoTime * 0.95) * 20 + Math.sin(state.autoTime * 2.1) * 5.5;
 
     // Update YOLOv11n 21.4 FPS vision pipeline latency buffer (~46.7 ms/frame)
     state.yoloTickAccum += dt;
@@ -653,27 +506,6 @@ function initPidTurretSandbox() {
     state.history.push(trueErrPx);
     if (state.history.length > 180) state.history.shift();
 
-    // Step launched frisbees
-    state.muzzleFlash = Math.max(0, state.muzzleFlash - dt * 4.5);
-    for (let i = 0; i < state.frisbees.length; i++) {
-      const f = state.frisbees[i];
-      f.age += dt;
-      if (!f.landed) {
-        const spd = Math.hypot(f.vx, f.vy);
-        f.vx -= f.drag * spd * f.vx * dt;
-        f.vy -= (f.gEff + f.drag * spd * f.vy * 0.4) * dt;
-        f.x += f.vx * dt;
-        f.y += f.vy * dt;
-        if (f.y <= 0) {
-          f.y = 0;
-          f.landed = true;
-          state.lastShotRangeM = f.x;
-        }
-        f.trail.push({ x: f.x, y: f.y });
-        if (f.trail.length > 90) f.trail.shift();
-      }
-    }
-    state.frisbees = state.frisbees.filter((f) => f.age < 5.5);
   }
 
   function draw() {
@@ -870,12 +702,6 @@ function initPidTurretSandbox() {
     ctx.textAlign = 'left';
     const hudY = width < 460 ? 64 : 46;
     ctx.fillText('RPi 5 · YOLOv11n · 640×480 · 21.4 FPS', 12, hudY);
-    if (width >= 460) {
-      ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(215, 176, 122, 0.62)';
-      ctx.fillText(t('tel.pidHint', 'Drag target in FOV'), width - 12, hudY);
-    }
-
     // Center coordinate tag x=320
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(226, 169, 91, 0.72)';
@@ -894,19 +720,12 @@ function initPidTurretSandbox() {
     ctx.lineTo(width, botY);
     ctx.stroke();
 
-    const splitX = Math.round(width * 0.56);
-    ctx.beginPath();
-    ctx.moveTo(splitX, botY);
-    ctx.lineTo(splitX, height);
-    ctx.stroke();
-
-    // --- Left: Live Rolling Oscilloscope (target_offset_x -> 0 px) ---
     const padL = 10;
     const padR = 10;
     const padT = 22;
     const padB = 10;
     const oscX = padL;
-    const oscW = Math.max(40, splitX - padL - padR);
+    const oscW = Math.max(40, width - padL - padR);
     const oscY = botY + padT;
     const oscH = Math.max(30, botH - padT - padB);
     const midY = oscY + oscH * 0.5;
@@ -945,116 +764,6 @@ function initPidTurretSandbox() {
     ctx.textAlign = 'left';
     ctx.fillText('PID SCOPE · target_offset_x (0 px ref)', oscX, botY + 14);
 
-    // --- Right: Frisbee Launch Arc & Curved-Track Flywheel Visualizer ---
-    const bx = splitX + 10;
-    const bwPanel = Math.max(40, width - splitX - 20);
-    const by = botY + 22;
-    const bhPanel = Math.max(30, botH - 32);
-    const groundY = by + bhPanel - 4;
-    const maxRangeM = 12.5;
-    const maxAltM = 4.6;
-
-    const mapX = (xm) => bx + 14 + (xm / maxRangeM) * (bwPanel - 22);
-    const mapY = (ym) => groundY - (ym / maxAltM) * (bhPanel - 6);
-
-    // Ground baseline
-    ctx.strokeStyle = 'rgba(215, 176, 122, 0.25)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(bx, groundY);
-    ctx.lineTo(bx + bwPanel, groundY);
-    ctx.stroke();
-
-    // Predicted dashed trajectory curve
-    const predPts = simulateTrajectoryPoints();
-    const predRange = predPts[predPts.length - 1]?.x || 0;
-    ctx.beginPath();
-    for (let i = 0; i < predPts.length; i++) {
-      const px = mapX(predPts[i].x);
-      const py = mapY(predPts[i].y);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.strokeStyle = 'rgba(226, 169, 91, 0.48)';
-    ctx.lineWidth = 1.3;
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Turret pitch launcher icon at origin
-    const lx0 = mapX(0);
-    const ly0 = mapY(0.42);
-    const pitchRad = (state.pitchDeg * Math.PI) / 180;
-    ctx.strokeStyle = '#d7b07a';
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(lx0, ly0);
-    ctx.lineTo(lx0 + Math.cos(pitchRad) * 18, ly0 - Math.sin(pitchRad) * 18);
-    ctx.stroke();
-    // Turret pedestal
-    ctx.fillStyle = '#5c4e3e';
-    ctx.fillRect(lx0 - 5, ly0, 10, groundY - ly0);
-
-    // Muzzle flash when firing
-    if (state.muzzleFlash > 0.01) {
-      ctx.fillStyle = `rgba(255, 214, 130, ${(state.muzzleFlash * 0.75).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(
-        lx0 + Math.cos(pitchRad) * 20,
-        ly0 - Math.sin(pitchRad) * 20,
-        5 + state.muzzleFlash * 6,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-    }
-
-    // Active launched spinning frisbees
-    for (let i = 0; i < state.frisbees.length; i++) {
-      const f = state.frisbees[i];
-      const fade = clamp(1 - Math.max(0, f.age - 3.6) / 1.9, 0, 1);
-      // Glowing trail
-      if (f.trail.length > 1) {
-        ctx.beginPath();
-        for (let k = 0; k < f.trail.length; k++) {
-          const tx = mapX(f.trail[k].x);
-          const ty = mapY(f.trail[k].y);
-          if (k === 0) ctx.moveTo(tx, ty);
-          else ctx.lineTo(tx, ty);
-        }
-        ctx.strokeStyle = `rgba(46, 166, 122, ${(0.85 * fade).toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-      // Spinning disc icon
-      const fx = mapX(f.x);
-      const fy = mapY(f.y);
-      ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(-Math.atan2(f.vy, Math.max(0.1, f.vx)) * 0.35);
-      ctx.fillStyle = `rgba(98, 224, 174, ${fade.toFixed(2)})`;
-      ctx.strokeStyle = `rgba(255, 246, 220, ${fade.toFixed(2)})`;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 7.5, 2.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Ballistics panel header
-    const bp = computeBallisticsParams();
-    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(243, 230, 207, 0.78)';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      `BALLISTICS · ${Math.round(state.flywheelPct)}% (${bp.spinRpm} RPM) · ${predRange.toFixed(1)} m`,
-      bx,
-      botY + 14
-    );
-
-    // ------------------------------------------------------------------
     // Update Live DOM Readouts
     // ------------------------------------------------------------------
     if (errValEl) {

@@ -1,3 +1,4 @@
+import { initChapterStudies } from './js/chapter-studies.js';
 import { initI18n, setLang, getLang, t } from './js/i18n.js';
 import { initRk60Workbench } from './js/rk60-twin.js';
 import { initTelLab } from './js/tel-lab.js';
@@ -36,6 +37,7 @@ function initNavOverlay() {
   const closeBtn = document.getElementById('navClose');
   const previewImg = document.getElementById('navPreviewImg');
   if (!trigger || !overlay) return;
+  const browse = document.getElementById('browseProjects');
 
   const links = Array.from(overlay.querySelectorAll('.nav-overlay-links a'));
   let lastFocused = null;
@@ -45,6 +47,7 @@ function initNavOverlay() {
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
+    browse?.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     if (closeBtn) closeBtn.focus();
   };
@@ -54,12 +57,14 @@ function initNavOverlay() {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     trigger.setAttribute('aria-expanded', 'false');
+    browse?.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     if (restoreFocus && lastFocused && typeof lastFocused.focus === 'function') {
       lastFocused.focus();
     }
   };
 
+  browse?.addEventListener('click', openNav);
   trigger.addEventListener('click', () => {
     if (overlay.classList.contains('open')) closeNav(true);
     else openNav();
@@ -94,28 +99,23 @@ function initNavOverlay() {
 /* 3. SCROLL PROGRESS RAIL, EMBER LASER BAR, CHAPTER DOTS & ACTIVE SECTION INDICATOR */
 function initScrollChoreography() {
   const header = document.getElementById('siteHeader');
-  const railFill = document.getElementById('scrollProgress');
-  const progBar = document.getElementById('prog');
   const indicator = document.getElementById('sectionIndicator');
   const dotsNav = document.getElementById('brDots');
   const hudReel = document.getElementById('hudReel');
   const sections = Array.from(document.querySelectorAll('[data-section-key]'));
-  const dotSections = Array.from(document.querySelectorAll('section[data-dot]'));
+  const dotSections = Array.from(document.querySelectorAll('[data-dot]'));
   const dotButtons = [];
 
   if (dotsNav && dotSections.length) {
     dotsNav.innerHTML = '';
     dotSections.forEach((sec, idx) => {
-      const label = sec.dataset.dot || String(idx + 1).padStart(2, '0');
+      const label = sec.dataset.dot || sec.id;
       const link = document.createElement('a');
       link.href = sec.id ? `#${sec.id}` : '#top';
       link.dataset.index = String(idx);
       const span = document.createElement('span');
       span.textContent = label;
-      const diamond = document.createElement('i');
-      diamond.setAttribute('aria-hidden', 'true');
       link.appendChild(span);
-      link.appendChild(diamond);
       link.addEventListener('click', (event) => {
         event.preventDefault();
         sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -148,8 +148,7 @@ function initScrollChoreography() {
     const pct = Math.max(0, Math.min(100, (scrollY / maxScroll) * 100));
 
     if (header) header.classList.toggle('scrolled', scrollY > 40);
-    if (railFill) railFill.style.height = `${pct.toFixed(2)}%`;
-    if (progBar) progBar.style.width = `${pct.toFixed(2)}%`;
+    dotsNav?.style.setProperty('--read', `${pct.toFixed(2)}%`);
 
     const anchorY = window.innerHeight * 0.35;
 
@@ -606,6 +605,7 @@ function bootstrap() {
 
   initLangToggle();
   initNavOverlay();
+  initChapterStudies();
   initScrollChoreography();
   initWorkbenches();
   initFilmstrips();

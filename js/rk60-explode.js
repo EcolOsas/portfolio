@@ -731,6 +731,10 @@ export function initRk60Explode() {
 
     if (autoBlast) {
       curP = Math.min(1, curP + dt / 4.5);
+      const travel = Math.max(1, runway.offsetHeight - innerHeight);
+      const top = window.scrollY + runway.getBoundingClientRect().top;
+      window.scrollTo({ top: top + curP * travel, behavior: 'instant' });
+      reelScrollY = window.scrollY;
       targetP = curP;
       dirty = true;
       if (curP >= 1) {
@@ -815,7 +819,10 @@ export function initRk60Explode() {
   }
 
   // Passive scroll listener (NEVER traps wheel scroll)
+  let reelScrollY = null;
   function onScroll() {
+    if (autoBlast && Math.abs(window.scrollY - reelScrollY) < 1) return;
+    reelScrollY = null;
     if (autoBlast) {
       autoBlast = false;
       updateReplayButtonLabel();
@@ -830,6 +837,20 @@ export function initRk60Explode() {
     }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  function interruptPlayback() {
+    if (!autoBlast) return;
+    autoBlast = false;
+    targetP = readScrollProgress();
+    updateReplayButtonLabel();
+    dirty = true;
+    scheduleLoop();
+  }
+  window.addEventListener('wheel', interruptPlayback, { passive: true });
+  window.addEventListener('touchmove', interruptPlayback, { passive: true });
+  window.addEventListener('keydown', event => {
+    if (['PageDown','PageUp','ArrowDown','ArrowUp','Home','End',' '].includes(event.key)) interruptPlayback();
+  });
 
   // Mouse-only pointer drag orbit so mobile touch vertical scroll stays 100% native
   glCanvas.addEventListener('pointerdown', (e) => {
@@ -884,6 +905,21 @@ export function initRk60Explode() {
       scheduleLoop();
     });
   }
+
+  document.getElementById('watchReel')?.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#rk60-explode') history.pushState(null, '', '#rk60-explode');
+    runway.scrollIntoView({ block: 'start', behavior: 'instant' });
+    reelScrollY = window.scrollY;
+    replayBtn?.focus({ preventScroll: true });
+    curP = 0;
+    targetP = 0;
+    autoBlast = true;
+    updateReplayButtonLabel();
+    dirty = true;
+    scheduleLoop();
+  });
 
   // Camera reset
   if (resetCamBtn) {
