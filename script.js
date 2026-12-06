@@ -1,6 +1,7 @@
 import { initI18n, setLang, getLang, t } from './js/i18n.js';
 import { initRk60Workbench } from './js/rk60-twin.js';
 import { initTelLab } from './js/tel-lab.js';
+import { initAutoplay } from './js/autoplay.js';
 
 const CAN_HOVER = () =>
   window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -211,22 +212,12 @@ function initFilmstrips() {
       slides.forEach((slide, idx) => {
         const isActive = idx === nextIdx;
         slide.classList.toggle('active', isActive);
-        const vid = slide.querySelector('video');
-        if (!vid) return;
-
-        if (!isActive) {
-          if (!vid.paused) vid.pause();
-        } else if (changed || fromClick) {
-          vid.muted = true;
-          if (fromClick && vid.currentTime > 0 && vid.ended) {
-            vid.currentTime = 0;
-          }
-          const playPromise = vid.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {});
-          }
-        }
+        // Playback is owned by js/autoplay.js; it re-syncs on the class mutation.
       });
+
+      if (changed || fromClick) {
+        window.dispatchEvent(new CustomEvent('portfolio:slidechange'));
+      }
 
       thumbs.forEach((btn) => {
         const isActive = btn.dataset.target === String(targetId);
@@ -434,25 +425,7 @@ function initStackFilters() {
   });
 }
 
-/* 11. AUTO-PAUSE OFF-SCREEN VIDEOS */
-function initVideoAutoPause() {
-  const videos = document.querySelectorAll('video');
-  if (!videos.length || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const video = entry.target;
-        if (!entry.isIntersecting && !video.paused) {
-          video.pause();
-        }
-      });
-    },
-    { threshold: 0.15 }
-  );
-
-  videos.forEach((video) => observer.observe(video));
-}
+/* 11. SMART VIDEO AUTOPLAY (delegated to js/autoplay.js) */
 
 /* 12. GLOBAL KEYBOARD-ACCESSIBLE LIGHTBOX */
 function initLightbox() {
@@ -601,7 +574,7 @@ function bootstrap() {
   initMiniShowcases();
   initHorizontalGalleries();
   initStackFilters();
-  initVideoAutoPause();
+  initAutoplay();
   initLightbox();
   initLabs();
 }

@@ -596,6 +596,26 @@ code {
   filter: contrast(1.08) saturate(0.85);
 }
 
+/* Autoplaying real-hardware footage layered over the still fallback.
+   Stays invisible until the first frame is ready, so a slow connection or
+   a blocked autoplay never shows a black rectangle. */
+.hero-media .hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0;
+  filter: contrast(1.08) saturate(0.85);
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.hero-media .hero-video.is-ready {
+  opacity: 0.42;
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;
@@ -3117,6 +3137,11 @@ code {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* No motion preferred: keep the still hero image, drop the video layer. */
+  .hero-media .hero-video {
+    display: none !important;
   }
 
   .reveal {

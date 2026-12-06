@@ -79,6 +79,9 @@
     <section id="top" class="hero" data-section-key="sec.s00">
       <div class="hero-media">
         <img src="assets/media/rk60-hardware.jpg" alt="RK-60 12-DOF magnetic wall-climbing quadruped">
+        <video class="hero-video" muted loop playsinline preload="auto" poster="assets/videos/rk60-control-poster.jpg" aria-hidden="true" tabindex="-1" data-autoplay="hero">
+          <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
+        </video>
         <div class="hero-scrim" aria-hidden="true"></div>
       </div>
 
@@ -229,7 +232,7 @@
 
           <!-- Slide 1: 12-DOF Control Video -->
           <div class="fs-slide" data-slide="1">
-            <video controls muted loop playsinline preload="none" poster="assets/videos/rk60-control-poster.jpg">
+            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/rk60-control-poster.jpg">
               <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="rk60.c1">Real 14.5 s 12-DOF synchronized 90° swing at 50 Hz SocketCAN FD.</div>
@@ -237,7 +240,7 @@
 
           <!-- Slide 2: Imitation Learning Deploy Video -->
           <div class="fs-slide" data-slide="2">
-            <video controls muted loop playsinline preload="none" poster="assets/videos/rk60-il-poster.jpg">
+            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/rk60-il-poster.jpg">
               <source src="assets/videos/rk60-il-deploy.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="rk60.c2">PyTorch obstacle-clearing foot placement: BC-MLP vs DAgger vs ACT-Lite.</div>
@@ -576,21 +579,21 @@
       <div class="filmstrip-showcase" data-showcase="tel">
         <div class="fs-stage">
           <div class="fs-slide active" data-slide="0">
-            <video controls muted loop playsinline preload="none" poster="assets/videos/tel-turret-poster.jpg">
+            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/tel-turret-poster.jpg">
               <source src="assets/videos/tel-turret-demo.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="tel.c0">Live benchtop test of 360° yaw ring, feeder pusher &amp; flywheel.</div>
           </div>
 
           <div class="fs-slide" data-slide="1">
-            <video controls muted loop playsinline preload="none" poster="assets/videos/tel-pid-poster.jpg">
+            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/tel-pid-poster.jpg">
               <source src="assets/videos/tel-pid-tracking.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="tel.c1">Closed-loop PID human tracking on the 54.5 kg Mecanum chassis.</div>
           </div>
 
           <div class="fs-slide" data-slide="2">
-            <video controls muted loop playsinline preload="none" poster="assets/videos/tel-vision-poster.jpg">
+            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/tel-vision-poster.jpg">
               <source src="assets/videos/tel-vision-follow.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="tel.c2">Split-screen robot motion + RPi 5 YOLOv11n live lock (22+ FPS).</div>
