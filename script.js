@@ -1,6 +1,8 @@
 import { initI18n, setLang, getLang, t } from './js/i18n.js';
 import { initRk60Workbench } from './js/rk60-twin.js';
 import { initTelLab } from './js/tel-lab.js';
+import { initHeroBay } from './js/hero-bay.js';
+import { initRk60Explode } from './js/rk60-explode.js';
 import { initAutoplay } from './js/autoplay.js';
 
 const CAN_HOVER = () =>
@@ -532,6 +534,8 @@ function bootstrap() {
   initStackFilters();
   initAutoplay();
   initLightbox();
+  initHeroBay();
+  initRk60Explode();
   initLabs();
 }
 
