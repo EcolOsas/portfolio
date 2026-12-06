@@ -5,28 +5,42 @@ Visual-first, bilingual (`EN / 繁中`) static engineering portfolio built with 
 ## Architecture & Repository Layout
 
 ```text
-index.html         Visual-first chapter markup, top peripheral chrome, fullscreen split nav overlay,
-                   hover-to-swap filmstrip showcases, RK-60 SVG bus architecture, and global lightbox
-styles.css         Dark-obsidian robotics atelier & editorial visual system, responsive grid, filmstrip & HUD styles
-script.js          ES module choreography: i18n toggle, split nav preview, scroll rail & section indicator,
-                   workbench tabs, hover/click filmstrip switcher, RK-60 hotspots & benchmark drawer,
-                   Neurostim mini-showcase, drag-to-scroll FRC gallery, stack filters, video auto-pause, lightbox
+index.html         Visual-first chapter markup, Blade Runner cinematic layers & HUD corners, top peripheral chrome,
+                   fullscreen split nav overlay, scroll-driven RK-60 exploded runway, hover-to-swap filmstrip showcases,
+                   RK-60 SVG bus architecture, and global lightbox
+styles.css         Neo-noir obsidian & Blade Runner ember/teal visual system, sticky exploded runway, responsive grid,
+                   filmstrip & anamorphic HUD styles
+script.js          ES module choreography: i18n toggle, split nav preview, ember scroll laser bar & chapter diamond dots
+                   (`#prog`, `#brDots`, `#hudReel`), section indicator, workbench tabs, hover/click filmstrip switcher,
+                   RK-60 benchmark drawer, Neurostim mini-showcase, drag-to-scroll FRC gallery, stack filters,
+                   radial card mouse-spotlights, video autoplay, lightbox, and safe atmosphere/3D lab initialization
 js/
+  atmo-fx.js       Blade Runner neo-noir atmospheric visual layer: ambient rain/ember canvas (`#atmoCanvas`),
+                   cinematic letterbox intro curtain, live CST HUD clock (`#hudClock`), and custom reticle cursor (`#cur`)
+  rk60-explode.js  WebGL 2 scroll-driven 588-part (69 unique STEP component types) RK-60 exploded CAD viewer with
+                   2D kinetic blast trails (`#explodeGl`, `#explodeTrails`), orbit camera, and detonation replay
   i18n.js          Client-side bilingual EN / 繁中 translation engine (`data-i18n`, `data-i18n-caption`, `portfolio:langchange`)
   engine3d.js      Zero-dependency Canvas 2D software 3D projection, orbit camera & painter's-algorithm renderer
   rk60-twin.js     Live 3D RK-60 12-DOF quadruped kinematic twin + VEPM / HW1 / HW2 OOD benchmark charts
   tel-lab.js       Interactive 3D SolidWorks/STEP CAD mesh inspector + RPi 5 YOLOv11n / PID turret sandbox
+  autoplay.js      IntersectionObserver & slide-aware smart video autoplay/pause controller
+  joint-chart.js   Live 12-joint angle trace plotter synchronized to the 3D RK-60 gait playhead
+  render-loop.js   Shared visibility-gated requestAnimationFrame scheduler
 data/
-  rk60-gait.json         Verified RK-60 gait trajectories & Z-X-X leg kinematics
-  rk60-benchmarks.json   HW1 control, HW2 imitation learning OOD, and VEPM solver benchmark datasets
-  cad-meshes.json        Exported triangle meshes from real SolidWorks / STEP assemblies
+  rk60-exploded.gzbin      Gzipped binary WebGL 2 mesh & per-instance explosion vector buffer (588 RK-60 STEP parts)
+  rk60-exploded-meta.json  Part manifest, bounding metrics & component grouping metadata for the 588-part RK-60 CAD
+  rk60-gait.json           Verified RK-60 gait trajectories & Z-X-X leg kinematics
+  rk60-benchmarks.json     HW1 control, HW2 imitation learning OOD, and VEPM solver benchmark datasets
+  cad-meshes.json          Exported triangle meshes from real SolidWorks / STEP assemblies
 assets/
-  media/           Real hardware photos, SolidWorks CAD renders, Livox 3D LiDAR scan, and award documentation
+  media/           Real hardware photos, SolidWorks CAD renders, RK-60 exploded still, Livox 3D LiDAR scan, and awards
   videos/          Real benchtop & closed-loop demo MP4s paired with poster frames
 ```
 
 ## Visual-First Desktop Experience
 
+- **Blade Runner Neo-Noir Atmosphere (`js/atmo-fx.js`)**: Ambient atmospheric canvas (`#atmoCanvas`), subtle vignette/scanline/grain layers, letterbox intro bars, live Shanghai CST clock (`#hudClock`), bottom anamorphic HUD coordinates & reel counter (`#hudReel`), top ember→teal scroll progress laser (`#prog`), right-edge chapter diamond dots (`#brDots`), and radial pointer spotlights (`--mx`, `--my`) across cards and lab shells.
+- **Scroll-Driven 588-Part RK-60 Exploded View (`js/rk60-explode.js`)**: Sticky full-width WebGL 2 runway (`#rk60-explode`) decoupling all 588 STEP CAD parts across 69 component types from `data/rk60-exploded.gzbin` and `data/rk60-exploded-meta.json`, complete with blast-vector trails, detonation replay trigger, and drag-to-orbit inspection.
 - **Peripheral Chrome & Split Nav**: Fixed top chrome (`龍.` mark + live `/00..05` section indicator + `EN / 繁中` toggle + fullscreen split navigation with live chapter image preview) paired with a right-edge scroll progress rail.
 - **Full-Width Interactive Labs**: Live 3D RK-60 quadruped twin (`Q/W/E/A/S/D` gaits, 0° floor ↔ 90° steel wall, 3-of-4 magnet interlock) and TEL Central D workbench (3D SolidWorks CAD inspector + YOLOv11n/PID ballistics sandbox).
 - **Hover-to-Swap Filmstrip Showcases**: Desktop pointer hover (and tap/click on touch devices) over filmstrip thumbnails instantly swaps the active hardware photo, muted video loop, interactive hotspot stage, or CAN-FD/Modbus SVG diagram while auto-pausing inactive videos.

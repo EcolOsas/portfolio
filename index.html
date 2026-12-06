@@ -23,7 +23,17 @@
   <link rel="stylesheet" href="styles.css">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
-<body>
+<body class="intro">
+
+  <!-- BLADE RUNNER CINEMATIC ATMOSPHERE & LETTERBOX LAYERS -->
+  <canvas id="atmoCanvas" aria-hidden="true"></canvas>
+  <div class="fx-layer fx-vig" aria-hidden="true"></div>
+  <div class="fx-layer fx-scan" aria-hidden="true"></div>
+  <div class="fx-layer fx-grain" aria-hidden="true"></div>
+  <div class="lb-bar lb-top" aria-hidden="true"></div>
+  <div class="lb-bar lb-bot" aria-hidden="true"></div>
+  <div id="prog" aria-hidden="true"></div>
+  <div id="cur" aria-hidden="true"></div>
 
   <!-- TOP PERIPHERAL CHROME -->
   <header id="siteHeader" class="top-chrome">
@@ -32,6 +42,7 @@
       <span class="section-indicator" id="sectionIndicator" data-i18n="sec.s00">/00 INTRO</span>
     </div>
     <div class="chrome-right">
+      <span class="hud-clock" id="hudClock">--:--:-- CST</span>
       <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch language">
         <span data-lang-opt="en" class="active">EN</span><span class="lang-sep">/</span><span data-lang-opt="zh">繁中</span>
       </button>
@@ -47,6 +58,11 @@
     <div class="scroll-rail-fill" id="scrollProgress"></div>
   </div>
 
+  <!-- ANAMORPHIC HUD CORNERS & CHAPTER NAV DOTS -->
+  <div class="br-hud-corner br-hud-bl" aria-hidden="true">31.2304°N · 121.4737°E · <b>SHANGHAI</b></div>
+  <div class="br-hud-corner br-hud-br" aria-hidden="true">REEL <b id="hudReel">01</b> / 06</div>
+  <nav class="br-dots" id="brDots" aria-label="Chapter quick navigation"></nav>
+
   <!-- FULLSCREEN SPLIT NAV OVERLAY -->
   <div id="navOverlay" class="nav-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Site navigation">
     <div class="nav-overlay-top">
@@ -59,6 +75,7 @@
     <div class="nav-overlay-body">
       <nav class="nav-overlay-links" aria-label="Chapters">
         <a href="#top" data-preview="assets/media/rk60-hardware.jpg" data-i18n="nav.intro">00 · INTRO</a>
+        <a href="#rk60-explode" data-preview="assets/media/rk60-exploded-preview.jpg" data-i18n="nav.explode">01A · RK-60 EXPLODED</a>
         <a href="#shanghai-port" data-preview="assets/media/rk60-hardware.jpg" data-i18n="nav.rk60">01 · RK-60</a>
         <a href="#tel-frisbee" data-preview="assets/media/tel-robot-full.jpg" data-i18n="nav.tel">02 · CENTRAL D</a>
         <a href="#frc-6998" data-preview="assets/media/frc-field-6998.jpg" data-i18n="nav.frc">03 · FRC 6998</a>
@@ -76,7 +93,7 @@
   <main>
 
     <!-- /00 HERO -->
-    <section id="top" class="hero" data-section-key="sec.s00">
+    <section id="top" class="hero" data-section-key="sec.s00" data-dot="INTRO">
       <div class="hero-media">
         <img src="assets/media/rk60-hardware.jpg" alt="RK-60 12-DOF magnetic wall-climbing quadruped">
         <video class="hero-video" muted loop playsinline preload="auto" poster="assets/videos/rk60-control-poster.jpg" aria-hidden="true" tabindex="-1" data-autoplay="hero">
@@ -90,7 +107,7 @@
         <h1 class="hero-title">白龍王<span>.</span></h1>
         <p class="hero-sub" data-i18n="hero.sub">Robotics, VLA manipulation &amp; physical hardware — built from CAD to closed-loop control.</p>
         <div class="hero-actions">
-          <a href="#shanghai-port" class="btn-primary" data-i18n="hero.cta">Explore 3D Labs →</a>
+          <a href="#rk60-explode" class="btn-primary" data-i18n="hero.cta">Explore 3D Labs →</a>
           <a href="#contact" class="btn-outline" data-i18n="hero.contact">Contact</a>
         </div>
       </div>
@@ -114,15 +131,56 @@
             <span class="metric-lbl" data-i18n="hero.m4l">繁中 · EN 7.5 · JA N2 · VI</span>
           </div>
         </div>
-        <a href="#shanghai-port" class="scroll-cue">
+        <a href="#rk60-explode" class="scroll-cue">
           <span class="dashed-sq" aria-hidden="true">↓</span>
           <span data-i18n="hero.scroll">SCROLL</span>
         </a>
       </div>
     </section>
 
+    <!-- KINETIC MARQUEE -->
+    <div class="br-marquee" aria-hidden="true">
+      <div class="br-marquee-track">
+        <em>RK-60 WALL CLIMBER</em><s>588 CAD PARTS</s><em>上海港磁吸爬壁</em><s>VLA MANIPULATION</s><em>CENTRAL D 54.5KG</em><s>FRC 6998 HOUSTON</s>
+        <em>RK-60 WALL CLIMBER</em><s>588 CAD PARTS</s><em>上海港磁吸爬壁</em><s>VLA MANIPULATION</s><em>CENTRAL D 54.5KG</em><s>FRC 6998 HOUSTON</s>
+      </div>
+    </div>
+
+    <!-- /01E SCROLL-DRIVEN RK-60 EXPLODED CAD -->
+    <section class="explode-runway" id="rk60-explode" data-section-key="sec.s01e" data-dot="EXPLODE">
+      <div class="explode-sticky">
+        <canvas id="explodeGl" aria-label="Scroll-driven 3D exploded view of RK-60 quadruped"></canvas>
+        <canvas id="explodeTrails" aria-hidden="true"></canvas>
+        <div class="explode-hud-top">
+          <div>
+            <p class="chapter-kicker" data-i18n="rk60.expKicker">/01 · SHANGHAI PORT · SCROLL-DRIVEN EXPLODED CAD</p>
+            <h2 class="explode-mega" id="explodeWatermark">RK-60 <span data-i18n="rk60.expTitle">EXPLODED</span></h2>
+          </div>
+          <div class="explode-actions">
+            <button type="button" class="hud-btn" id="explodeReplayBtn" data-i18n="rk60.expBlast">⚡ Trigger Blast</button>
+            <button type="button" class="hud-btn" id="explodeResetCamBtn" data-i18n="tel.resetView">Reset</button>
+          </div>
+        </div>
+        <div class="explode-hud-bot">
+          <div class="explode-readout">
+            <span class="explode-pct" id="explodePct">0%</span>
+            <span class="explode-phase" id="explodePhase" data-i18n="rk60.expPhase0">ASSEMBLED · 69 TYPES · 588 PARTS</span>
+          </div>
+          <div class="explode-bar-wrap">
+            <div class="explode-bar"><i id="explodeBarFill"></i></div>
+            <div class="explode-marks">
+              <span data-i18n="rk60.expM0">01 ASSEMBLED</span>
+              <span data-i18n="rk60.expM1">02 DECOUPLE (588)</span>
+              <span data-i18n="rk60.expM2">03 BOMB DETONATION</span>
+            </div>
+          </div>
+          <span class="hud-hint" data-i18n="rk60.expHint">Scroll to detonate · Drag to orbit 3D</span>
+        </div>
+      </div>
+    </section>
+
     <!-- /01 RK-60 -->
-    <section id="shanghai-port" class="chapter-band" data-section-key="sec.s01">
+    <section id="shanghai-port" class="chapter-band" data-section-key="sec.s01" data-dot="RK-60">
       <div class="chapter-bar">
         <p class="chapter-kicker" data-i18n="rk60.kicker">/01 · SHANGHAI PORT &amp; FUDAN LAB · 2026</p>
         <h2 class="chapter-mega">RK-60</h2>
@@ -392,6 +450,18 @@
             </div>
             <div class="fs-caption-bar" data-i18n="rk60.c5">Dual CAN-FD + Modbus RTU relay: E-Stop freezes actuators without ever demagnetizing.</div>
           </div>
+
+          <!-- Slide 6: Exploded CAD Still -->
+          <div class="fs-slide" data-slide="6">
+            <img
+              src="assets/media/rk60-exploded-preview.jpg"
+              alt="RK-60 588-part exploded STEP CAD assembly"
+              data-lightbox
+              data-i18n-caption="rk60.c6"
+              data-caption="588-part RK-60 STEP CAD exploded assembly across 69 unique component types."
+              loading="lazy">
+            <div class="fs-caption-bar" data-i18n="rk60.c6">588-part RK-60 STEP CAD exploded assembly across 69 unique component types.</div>
+          </div>
         </div>
 
         <div class="fs-strip" role="tablist" aria-label="RK-60 showcase media">
@@ -420,6 +490,10 @@
           <button class="fs-thumb" type="button" data-target="5" aria-selected="false">
             <span class="fs-svg-tile" aria-hidden="true">CAN-FD<br>MODBUS</span>
             <span class="fs-thumb-label" data-i18n="rk60.t5">CAN-FD Arch</span>
+          </button>
+          <button class="fs-thumb" type="button" data-target="6" aria-selected="false">
+            <img src="assets/media/rk60-exploded-preview.jpg" alt="" loading="lazy">
+            <span class="fs-thumb-label" data-i18n="rk60.t6">Exploded CAD</span>
           </button>
         </div>
 
@@ -476,7 +550,7 @@
     </section>
 
     <!-- /02 TEL CENTRAL D -->
-    <section id="tel-frisbee" class="chapter-band" data-section-key="sec.s02">
+    <section id="tel-frisbee" class="chapter-band" data-section-key="sec.s02" data-dot="CENTRAL D">
       <div class="chapter-bar">
         <p class="chapter-kicker" data-i18n="tel.kicker">/02 · 2024 TEL ROBOT COMBAT &amp; NCU CAPSTONE · 2024–2026</p>
         <h2 class="chapter-mega">CENTRAL D</h2>
@@ -720,7 +794,7 @@
     </section>
 
     <!-- /03 FRC 6998 -->
-    <section id="frc-6998" class="chapter-band" data-section-key="sec.s03">
+    <section id="frc-6998" class="chapter-band" data-section-key="sec.s03" data-dot="FRC 6998">
       <div class="chapter-bar">
         <p class="chapter-kicker" data-i18n="frc.kicker">/03 · FIRST ROBOTICS COMPETITION · 2020–2023</p>
         <h2 class="chapter-mega">FRC 6998</h2>
@@ -785,7 +859,7 @@
     </section>
 
     <!-- /04 RESEARCH, NEUROSTIM CAD & BEYOND -->
-    <section id="research" class="chapter-band" data-section-key="sec.s04">
+    <section id="research" class="chapter-band" data-section-key="sec.s04" data-dot="RESEARCH">
       <div class="chapter-bar">
         <p class="chapter-kicker" data-i18n="res.kicker">/04 · RESEARCH &amp; HARDWARE CONCEPTS</p>
         <h2 class="chapter-mega" data-i18n="res.title">MANIPULATION &amp; CAD</h2>

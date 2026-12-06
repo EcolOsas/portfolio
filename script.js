@@ -2,6 +2,8 @@ import { initI18n, setLang, getLang, t } from './js/i18n.js';
 import { initRk60Workbench } from './js/rk60-twin.js';
 import { initTelLab } from './js/tel-lab.js';
 import { initAutoplay } from './js/autoplay.js';
+import { initBladeRunnerAtmosphere } from './js/atmo-fx.js';
+import { initRk60Explode } from './js/rk60-explode.js';
 
 const CAN_HOVER = () =>
   window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -89,14 +91,42 @@ function initNavOverlay() {
   });
 }
 
-/* 3. SCROLL PROGRESS RAIL & ACTIVE SECTION INDICATOR */
+/* 3. SCROLL PROGRESS RAIL, EMBER LASER BAR, CHAPTER DOTS & ACTIVE SECTION INDICATOR */
 function initScrollChoreography() {
   const header = document.getElementById('siteHeader');
   const railFill = document.getElementById('scrollProgress');
+  const progBar = document.getElementById('prog');
   const indicator = document.getElementById('sectionIndicator');
+  const dotsNav = document.getElementById('brDots');
+  const hudReel = document.getElementById('hudReel');
   const sections = Array.from(document.querySelectorAll('[data-section-key]'));
+  const dotSections = Array.from(document.querySelectorAll('section[data-dot]'));
+  const dotButtons = [];
+
+  if (dotsNav && dotSections.length) {
+    dotsNav.innerHTML = '';
+    dotSections.forEach((sec, idx) => {
+      const label = sec.dataset.dot || String(idx + 1).padStart(2, '0');
+      const link = document.createElement('a');
+      link.href = sec.id ? `#${sec.id}` : '#top';
+      link.dataset.index = String(idx);
+      const span = document.createElement('span');
+      span.textContent = label;
+      const diamond = document.createElement('i');
+      diamond.setAttribute('aria-hidden', 'true');
+      link.appendChild(span);
+      link.appendChild(diamond);
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      dotsNav.appendChild(link);
+      dotButtons.push(link);
+    });
+  }
 
   let activeKey = sections[0]?.dataset.sectionKey || 'sec.s00';
+  let currentDotIdx = -1;
   let ticking = false;
 
   const renderIndicator = () => {
@@ -119,9 +149,11 @@ function initScrollChoreography() {
 
     if (header) header.classList.toggle('scrolled', scrollY > 40);
     if (railFill) railFill.style.height = `${pct.toFixed(2)}%`;
+    if (progBar) progBar.style.width = `${pct.toFixed(2)}%`;
+
+    const anchorY = window.innerHeight * 0.35;
 
     if (sections.length) {
-      const anchorY = window.innerHeight * 0.35;
       let nextKey = sections[0].dataset.sectionKey;
       for (let i = 0; i < sections.length; i++) {
         const rect = sections[i].getBoundingClientRect();
@@ -132,6 +164,27 @@ function initScrollChoreography() {
       if (nextKey && nextKey !== activeKey) {
         activeKey = nextKey;
         renderIndicator();
+      }
+    }
+
+    if (dotSections.length) {
+      let activeDotIdx = 0;
+      for (let i = 0; i < dotSections.length; i++) {
+        const rect = dotSections[i].getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          activeDotIdx = i;
+        }
+      }
+      if (activeDotIdx !== currentDotIdx) {
+        currentDotIdx = activeDotIdx;
+        dotButtons.forEach((btn, idx) => {
+          const isOn = idx === activeDotIdx;
+          btn.classList.toggle('on', isOn);
+          btn.setAttribute('aria-current', isOn ? 'true' : 'false');
+        });
+        if (hudReel) {
+          hudReel.textContent = String(activeDotIdx + 1).padStart(2, '0');
+        }
       }
     }
   };
@@ -499,19 +552,49 @@ function initLightbox() {
   });
 }
 
-/* 13. INITIALIZE 3D LABS SAFELY */
-async function initLabs() {
-  try {
-    await Promise.resolve(initRk60Workbench());
-  } catch (error) {
-    console.error('[RK-60 Workbench] Failed to initialize:', error);
-  }
+/* 12B. RADIAL MOUSE SPOTLIGHT ON CARDS & LAB SHELLS */
+function initMouseSpotlights() {
+  if (!CAN_HOVER()) return;
+  const cards = document.querySelectorAll(
+    '.atelier-panel, .frc-era-card, .frc-era-tile, .stage-shell'
+  );
+  if (!cards.length) return;
 
-  try {
-    await Promise.resolve(initTelLab());
-  } catch (error) {
-    console.error('[TEL Lab] Failed to initialize:', error);
-  }
+  cards.forEach((el) => {
+    el.addEventListener(
+      'pointermove',
+      (event) => {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const mx = ((event.clientX - rect.left) / rect.width) * 100;
+        const my = ((event.clientY - rect.top) / rect.height) * 100;
+        el.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+        el.style.setProperty('--my', `${my.toFixed(1)}%`);
+      },
+      { passive: true }
+    );
+  });
+}
+
+/* 13. INITIALIZE ATMOSPHERE & 3D LABS SAFELY */
+async function initLabs() {
+  const safeInit = async (name, fn, onError) => {
+    try {
+      await Promise.resolve(fn());
+    } catch (error) {
+      console.error(`[${name}] Failed to initialize:`, error);
+      if (typeof onError === 'function') onError();
+    }
+  };
+
+  await Promise.all([
+    safeInit('Blade Runner Atmosphere', initBladeRunnerAtmosphere, () => {
+      document.body.classList.remove('intro');
+    }),
+    safeInit('RK-60 Explode', initRk60Explode),
+    safeInit('RK-60 Workbench', initRk60Workbench),
+    safeInit('TEL Lab', initTelLab),
+  ]);
 }
 
 function bootstrap() {
@@ -532,6 +615,7 @@ function bootstrap() {
   initStackFilters();
   initAutoplay();
   initLightbox();
+  initMouseSpotlights();
   initLabs();
 }
 
