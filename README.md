@@ -1,28 +1,40 @@
-# 白龍王 — Robotics & Mechatronics Portfolio
+# 白龍王 — Robotics, VLA & Physical Hardware Portfolio
 
-Single-page static engineering portfolio built with vanilla HTML, CSS, and ES modules — no bundler or build step required.
+Visual-first, bilingual (`EN / 繁中`) static engineering portfolio built with vanilla HTML, CSS, and ES modules — zero bundler or external framework dependencies.
 
-## Repository Layout
+## Architecture & Repository Layout
 
 ```text
-index.html         Semantic markup, engineering narratives, SVG CAN-FD/Modbus schematic, lightbox modal
-styles.css         Visual system, typography, responsive layout, workbench & HUD styles
-script.js          ES module entry point: nav, scroll reveals, workbench tabs, hotspots, FRC timeline, stack filters, video auto-pause, lightbox
+index.html         Visual-first chapter markup, top peripheral chrome, fullscreen split nav overlay,
+                   hover-to-swap filmstrip showcases, RK-60 SVG bus architecture, and global lightbox
+styles.css         Dark-obsidian robotics atelier & editorial visual system, responsive grid, filmstrip & HUD styles
+script.js          ES module choreography: i18n toggle, split nav preview, scroll rail & section indicator,
+                   workbench tabs, hover/click filmstrip switcher, RK-60 hotspots & benchmark drawer,
+                   Neurostim mini-showcase, drag-to-scroll FRC gallery, stack filters, video auto-pause, lightbox
 js/
-  rk60-twin.js     Live 3D RK-60 quadruped kinematic twin + VEPM / HW1 / HW2 benchmark charts
-  tel-lab.js       Interactive 3D CAD part inspector + YOLO/PID turret tracking sandbox
+  i18n.js          Client-side bilingual EN / 繁中 translation engine (`data-i18n`, `data-i18n-caption`, `portfolio:langchange`)
+  engine3d.js      Zero-dependency Canvas 2D software 3D projection, orbit camera & painter's-algorithm renderer
+  rk60-twin.js     Live 3D RK-60 12-DOF quadruped kinematic twin + VEPM / HW1 / HW2 OOD benchmark charts
+  tel-lab.js       Interactive 3D SolidWorks/STEP CAD mesh inspector + RPi 5 YOLOv11n / PID turret sandbox
 data/
-  rk60-gait.json         Verified RK-60 gait trajectories & leg kinematics
+  rk60-gait.json         Verified RK-60 gait trajectories & Z-X-X leg kinematics
   rk60-benchmarks.json   HW1 control, HW2 imitation learning OOD, and VEPM solver benchmark datasets
   cad-meshes.json        Exported triangle meshes from real SolidWorks / STEP assemblies
 assets/
-  media/           Verified real hardware photos, CAD renders, LiDAR scans, and award documentation
-  videos/          Real benchtop & closed-loop demo MP4s with poster frames
+  media/           Real hardware photos, SolidWorks CAD renders, Livox 3D LiDAR scan, and award documentation
+  videos/          Real benchtop & closed-loop demo MP4s paired with poster frames
 ```
+
+## Visual-First Desktop Experience
+
+- **Peripheral Chrome & Split Nav**: Fixed top chrome (`龍.` mark + live `/00..05` section indicator + `EN / 繁中` toggle + fullscreen split navigation with live chapter image preview) paired with a right-edge scroll progress rail.
+- **Full-Width Interactive Labs**: Live 3D RK-60 quadruped twin (`Q/W/E/A/S/D` gaits, 0° floor ↔ 90° steel wall, 3-of-4 magnet interlock) and TEL Central D workbench (3D SolidWorks CAD inspector + YOLOv11n/PID ballistics sandbox).
+- **Hover-to-Swap Filmstrip Showcases**: Desktop pointer hover (and tap/click on touch devices) over filmstrip thumbnails instantly swaps the active hardware photo, muted video loop, interactive hotspot stage, or CAN-FD/Modbus SVG diagram while auto-pausing inactive videos.
+- **Bilingual Engine (`js/i18n.js`)**: Instant `EN / 繁中` switching across every heading, 1-line subtitle, spec chip, filmstrip label, hotspot card, benchmark toggle, and lightbox caption without reloading.
 
 ## Local Preview
 
-Because `script.js` uses native ES modules and loads JSON datasets via `fetch()`, serve the folder over HTTP rather than opening `index.html` directly via `file://`:
+Because `script.js` uses native ES modules and loads JSON datasets via `fetch()`, serve over HTTP rather than opening `index.html` via `file://`:
 
 ```bash
 python -m http.server 4318
@@ -32,9 +44,9 @@ Then open `http://127.0.0.1:4318`.
 
 ## Asset Provenance & Honest Disclosures
 
-- **Shanghai Port / Fudan Lab (`RK-60`)**: All benchtop hardware photos, 12-DOF position-control video, imitation-learning deployment video, and benchmark figures come from real lab runs and verified simulation/solver logs. **VEPM wall climbing** is explicitly labeled as *Solver & Sim Verified; Full Wall Hardware Protocol In Progress*.
-- **2024 TEL Robot Combat & NCU Capstone (`Team Central D`)**: All turret/chassis photos, SolidWorks assembly captures, exported 3D CAD meshes, YOLOv11n + NetworkTables PID tracking videos, and the National Finals Finalist Award photo are from the actual 54.5 kg hardware build.
-- **FRC Team 6998 (`Unipards`)**: Field photos, workshop debugging photo, Gen 4 "Star Leopard" photo, shooter CAD drawing, and 2020 regional trophies are real team artifacts.
-- **Livox LiDAR & Golf**: Real lab Livox 3D LiDAR top-down point cloud (`0.45–0.75 m` height colormap) and real golf practice photograph.
-- **Neurostim Headband v2**: Explicitly labeled as a **Hardware CAD & Architecture Concept** (32 watertight SolidWorks 2024 manifold parts, zero interference verified; acoustic simulation and PCB not yet fabricated).
-- **Contact Links**: GitHub (`https://github.com/EcolOsas`) is live; Email and LinkedIn links in `index.html` remain placeholders until updated with preferred public addresses. No personal PII (phone number, home address, student ID, DOB, or certificate numbers) is stored in this repository.
+- **RK-60 (Shanghai Port & Fudan Lab)**: Real benchtop hardware photos, 12-DOF position-control video, PyTorch IL deployment video, and verified benchmark logs. **VEPM wall climbing** is explicitly labeled as *Solver & Sim Verified · Full Wall Hardware Protocol In Progress*.
+- **Central D (2024 TEL Robot Combat & NCU Capstone)**: Real 54.5 kg hardware photos, SolidWorks assembly captures, exported 3D CAD meshes, YOLOv11n + NetworkTables PID tracking videos, and National Finals Finalist certificate.
+- **FRC Team 6998 (Unipards)**: Real field photos, NNKIEH workshop photo, Gen 4 "Star Leopard", shooter CAD drawing, and 2020 regional trophies.
+- **Livox LiDAR & Golf**: Real lab Livox 3D LiDAR top-down scan (`0.45–0.75 m` height colormap) and real golf practice photo.
+- **Neurostim Headband v2**: Explicitly labeled as a **Hardware CAD & Architecture Concept** (32 watertight SolidWorks 2024 manifold parts, ~215 g; acoustic simulation and PCB not yet fabricated).
+- **Privacy**: GitHub (`https://github.com/EcolOsas`) is live; Email and LinkedIn links are placeholders. Zero personal PII is stored in this repository.

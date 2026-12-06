@@ -14,6 +14,7 @@ import {
   mulMat3,
   mulMat3Vec3,
 } from './engine3d.js';
+import { t } from './i18n.js';
 
 const DEG = Math.PI / 180;
 const LEG_ORDER = ['FL', 'FR', 'RL', 'RR'];
@@ -197,12 +198,12 @@ function renderVepmBenchmarks(container, vepm) {
         <div class="rk60-bar-item">
           <div class="rk60-bar-row-top">
             <span class="rk60-bar-name">${c.label}</span>
-            <span class="rk60-bar-meta">${shiftX} mm shift · +${c.vepm_extra_time_s.toFixed(2)}s</span>
+            <span class="rk60-bar-meta">${shiftX} mm ${t('rk60.vepmShift', 'shift')} · +${c.vepm_extra_time_s.toFixed(2)}s</span>
           </div>
           <div class="rk60-bar-pair">
             <div class="rk60-bar-track">
               <div class="rk60-bar-fill ${c.direct_feasible ? 'direct' : 'infeasible'}" style="width:${directW.toFixed(1)}%"></div>
-              <span class="rk60-bar-lbl ${c.direct_feasible ? '' : 'dark'}">Direct: ${c.direct_feasible ? c.direct_lambda.toFixed(3) : '0.00 INFEASIBLE'}</span>
+              <span class="rk60-bar-lbl ${c.direct_feasible ? '' : 'dark'}">${t('rk60.vepmDirect', 'Direct')}: ${c.direct_feasible ? c.direct_lambda.toFixed(3) : t('rk60.vepmInfeasible', '0.00 INFEASIBLE')}</span>
             </div>
             <div class="rk60-bar-track">
               <div class="rk60-bar-fill vepm" style="width:${vepmW.toFixed(1)}%"></div>
@@ -215,23 +216,23 @@ function renderVepmBenchmarks(container, vepm) {
     .join('');
 
   const e3Html = e3List
-    .map((t) => {
-      const nomW = Math.min(100, (t.nominal_pos_err_mm / maxErrMm) * 100);
-      const vepmW = Math.max(4, Math.min(100, (t.vepm_pos_err_mm / maxErrMm) * 100));
+    .map((item) => {
+      const nomW = Math.min(100, (item.nominal_pos_err_mm / maxErrMm) * 100);
+      const vepmW = Math.max(4, Math.min(100, (item.vepm_pos_err_mm / maxErrMm) * 100));
       return `
         <div class="rk60-bar-item">
           <div class="rk60-bar-row-top">
-            <span class="rk60-bar-name">${t.target}</span>
-            <span class="rk60-bar-meta">${t.nominal_ang_err_deg.toFixed(1)}° → ${t.vepm_ang_err_deg.toFixed(2)}°</span>
+            <span class="rk60-bar-name">${item.target}</span>
+            <span class="rk60-bar-meta">${item.nominal_ang_err_deg.toFixed(1)}° → ${item.vepm_ang_err_deg.toFixed(2)}°</span>
           </div>
           <div class="rk60-bar-pair">
             <div class="rk60-bar-track">
               <div class="rk60-bar-fill direct" style="width:${nomW.toFixed(1)}%"></div>
-              <span class="rk60-bar-lbl">Nominal: ${t.nominal_pos_err_mm.toFixed(2)} mm</span>
+              <span class="rk60-bar-lbl">${t('rk60.vepmNominal', 'Nominal')}: ${item.nominal_pos_err_mm.toFixed(2)} mm</span>
             </div>
             <div class="rk60-bar-track">
               <div class="rk60-bar-fill vepm" style="width:${vepmW.toFixed(1)}%"></div>
-              <span class="rk60-bar-lbl right">VEPM: <strong>${t.vepm_pos_err_mm.toFixed(2)} mm</strong></span>
+              <span class="rk60-bar-lbl right">VEPM: <strong>${item.vepm_pos_err_mm.toFixed(2)} mm</strong></span>
             </div>
           </div>
         </div>
@@ -243,21 +244,21 @@ function renderVepmBenchmarks(container, vepm) {
     <div class="rk60-b-wrap">
       <div class="rk60-b-chips">
         <span class="rk60-b-chip">Jacobian FD: <strong>${(sc.max_jacobian_fd_error ?? 1.01e-10).toExponential(2)}</strong></span>
-        <span class="rk60-b-chip">Duality: <strong>${(sc.max_duality_error ?? 0).toFixed(1)}</strong></span>
-        <span class="rk60-b-chip">Stiffness Res: <strong>${(sc.max_stiffness_residual ?? 3.8e-15).toExponential(2)}</strong></span>
-        <span class="rk60-b-chip gold"><strong>${sc.num_nullspace_cases ?? 24}</strong> Nullspace QPs</span>
+        <span class="rk60-b-chip">${t('rk60.vepmDuality', 'Duality')}: <strong>${(sc.max_duality_error ?? 0).toFixed(1)}</strong></span>
+        <span class="rk60-b-chip">${t('rk60.vepmStiffness', 'Stiffness Res')}: <strong>${(sc.max_stiffness_residual ?? 3.8e-15).toExponential(2)}</strong></span>
+        <span class="rk60-b-chip gold"><strong>${sc.num_nullspace_cases ?? 24}</strong> ${t('rk60.vepmNullspace', 'Nullspace QPs')}</span>
       </div>
       <div class="rk60-b-grid2">
         <div class="rk60-b-card">
           <div class="rk60-b-card-head">
-            <span class="rk60-b-card-title">E4 · Locked-Arm Step Recovery (Margin λ*)</span>
-            <span class="rk60-b-card-sub">Direct vs VEPM Shift</span>
+            <span class="rk60-b-card-title">${t('rk60.vepmE4Title', 'E4 · Locked-Arm Step Recovery (Margin λ*)')}</span>
+            <span class="rk60-b-card-sub">${t('rk60.vepmE4Sub', 'Direct vs VEPM Shift')}</span>
           </div>
           <div class="rk60-bar-list">${e4Html}</div>
         </div>
         <div class="rk60-b-card">
           <div class="rk60-b-card-head">
-            <span class="rk60-b-card-title">E3 · Wall Tool Positioning Error (T1–T4)</span>
+            <span class="rk60-b-card-title">${t('rk60.vepmE3Title', 'E3 · Wall Tool Positioning Error (T1–T4)')}</span>
             <span class="rk60-b-card-sub">44.65–63.44 → 1.03–4.09 mm</span>
           </div>
           <div class="rk60-bar-list">${e3Html}</div>
@@ -295,7 +296,7 @@ function renderHw1Benchmarks(container, hw1) {
       <div class="rk60-b-card">
         <div class="rk60-b-card-head">
           <span class="rk60-b-card-title">${title}</span>
-          <span class="rk60-b-card-sub">Lower is better</span>
+          <span class="rk60-b-card-sub">${t('rk60.lowerBetter', 'Lower is better')}</span>
         </div>
         <div class="rk60-bar-list">${rows}</div>
       </div>
@@ -308,26 +309,26 @@ function renderHw1Benchmarks(container, hw1) {
   container.innerHTML = `
     <div class="rk60-b-wrap">
       <div class="rk60-b-grid2">
-        ${barGroup('RMS Tracking Error', '°', (c) => c.rms_deg, 9.5, (v) => (v < 0.5 ? v.toFixed(3) : v.toFixed(2)), clsFor)}
-        ${barGroup('Peak Joint Torque', 'N·m', (c) => c.peak_torque_nm, 62, (v) => v.toFixed(2), clsFor)}
-        ${barGroup('Safety Guard Violations', 'events', (c) => c.violations, 30, (v) => String(v), clsFor)}
+        ${barGroup(t('rk60.hw1Rms', 'RMS Tracking Error'), '°', (c) => c.rms_deg, 9.5, (v) => (v < 0.5 ? v.toFixed(3) : v.toFixed(2)), clsFor)}
+        ${barGroup(t('rk60.hw1Torque', 'Peak Joint Torque'), 'N·m', (c) => c.peak_torque_nm, 62, (v) => v.toFixed(2), clsFor)}
+        ${barGroup(t('rk60.hw1Viol', 'Safety Guard Violations'), t('rk60.hw1Events', 'events'), (c) => c.violations, 30, (v) => String(v), clsFor)}
       </div>
       <div class="rk60-kpis">
         <div class="rk60-kpi">
           <div class="rk60-kpi-val">${(hw1.sync_max_diff_deg ?? 0.0565).toFixed(4)}°</div>
-          <div class="rk60-kpi-lbl">4-Leg Sync Max Diff</div>
+          <div class="rk60-kpi-lbl">${t('rk60.hw1Sync', '4-Leg Sync Max Diff')}</div>
         </div>
         <div class="rk60-kpi">
           <div class="rk60-kpi-val">${(hw1.fault_halt_ms ?? 40.0).toFixed(1)} ms</div>
-          <div class="rk60-kpi-lbl">CAN Fault-Halt Latency</div>
+          <div class="rk60-kpi-lbl">${t('rk60.hw1Halt', 'CAN Fault-Halt Latency')}</div>
         </div>
         <div class="rk60-kpi">
           <div class="rk60-kpi-val gold">${(hw1.clamp_from_deg ?? 111.6).toFixed(1)}° → ${(hw1.clamp_to_deg ?? 89.0).toFixed(1)}°</div>
-          <div class="rk60-kpi-lbl">Hard-Stop Angle Clamp</div>
+          <div class="rk60-kpi-lbl">${t('rk60.hw1Clamp', 'Hard-Stop Angle Clamp')}</div>
         </div>
         <div class="rk60-kpi">
           <div class="rk60-kpi-val">${hw.total_motors ?? 12}/${hw.total_motors ?? 12} @ ${(hw.supply_v ?? 23.0).toFixed(1)} V</div>
-          <div class="rk60-kpi-lbl">WHJ60 Bus Online · ${hw.errors_count ?? 0} Errors</div>
+          <div class="rk60-kpi-lbl">${t('rk60.hw1Bus', 'WHJ60 Bus Online')} · ${hw.errors_count ?? 0} ${t('rk60.hw1Errors', 'Errors')}</div>
         </div>
       </div>
     </div>
@@ -370,22 +371,22 @@ function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
         <div class="rk60-ood-card ${isAct ? 'best' : ''}">
           <div class="rk60-ood-name">
             <span>${name}</span>
-            ${isAct ? '<span class="rk60-ood-badge">0.0% COLL · ' + infMs.toFixed(2) + ' ms</span>' : '<span class="rk60-b-card-sub">' + infMs.toFixed(2) + ' ms</span>'}
+            ${isAct ? '<span class="rk60-ood-badge">' + t('rk60.hw2BadgeColl', '0.0% COLL') + ' · ' + infMs.toFixed(2) + ' ms</span>' : '<span class="rk60-b-card-sub">' + infMs.toFixed(2) + ' ms</span>'}
           </div>
           <div class="rk60-ood-metric">
-            <div class="rk60-ood-mrow"><span>Success Rate</span><strong>${succ.toFixed(1)}%</strong></div>
+            <div class="rk60-ood-mrow"><span>${t('rk60.hw2Succ', 'Success Rate')}</span><strong>${succ.toFixed(1)}%</strong></div>
             <div class="rk60-ood-bar"><span style="width:${succ.toFixed(1)}%;background:${barColor}"></span></div>
           </div>
           <div class="rk60-ood-metric">
-            <div class="rk60-ood-mrow"><span>Mean Landing Err</span><strong>${meanErr.toFixed(2)} mm</strong></div>
+            <div class="rk60-ood-mrow"><span>${t('rk60.hw2MeanErr', 'Mean Landing Err')}</span><strong>${meanErr.toFixed(2)} mm</strong></div>
             <div class="rk60-ood-bar"><span style="width:${meanPct.toFixed(1)}%;background:${errColor}"></span></div>
           </div>
           <div class="rk60-ood-metric">
-            <div class="rk60-ood-mrow"><span>p95 Landing Err</span><strong>${p95Err.toFixed(2)} mm</strong></div>
+            <div class="rk60-ood-mrow"><span>${t('rk60.hw2P95Err', 'p95 Landing Err')}</span><strong>${p95Err.toFixed(2)} mm</strong></div>
             <div class="rk60-ood-bar"><span style="width:${p95Pct.toFixed(1)}%;background:${p95Err > 20 ? '#c44536' : barColor}"></span></div>
           </div>
           <div class="rk60-ood-metric">
-            <div class="rk60-ood-mrow"><span>Collision Rate</span><strong style="color:${coll === 0 ? '#2ea67a' : '#c44536'}">${coll.toFixed(1)}%</strong></div>
+            <div class="rk60-ood-mrow"><span>${t('rk60.hw2Coll', 'Collision Rate')}</span><strong style="color:${coll === 0 ? '#2ea67a' : '#c44536'}">${coll.toFixed(1)}%</strong></div>
             <div class="rk60-ood-bar"><span style="width:${collPct.toFixed(1)}%;background:#c44536"></span></div>
           </div>
         </div>
@@ -396,10 +397,10 @@ function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
   container.innerHTML = `
     <div class="rk60-b-wrap">
       <div class="rk60-b-chips">
-        <span class="rk60-b-chip">ACT-Lite OOD 0–20 mm: <strong>0.0% Collisions</strong></span>
-        <span class="rk60-b-chip">CPU Inference: <strong>0.32 ms</strong></span>
-        <span class="rk60-b-chip gold">Dataset: <strong>${hw2.num_expert_demos ?? 180}</strong> Demos · <strong>${hw2.num_test_episodes ?? 50}</strong> Test Eps</span>
-        <span class="rk60-b-chip gold">Perturbation: <strong>±${noiseMm} mm</strong></span>
+        <span class="rk60-b-chip">ACT-Lite OOD 0–20 mm: <strong>${t('rk60.hw2ZeroColl', '0.0% Collisions')}</strong></span>
+        <span class="rk60-b-chip">${t('rk60.hw2CpuInf', 'CPU Inference')}: <strong>0.32 ms</strong></span>
+        <span class="rk60-b-chip gold">${t('rk60.hw2Dataset', 'Dataset')}: <strong>${hw2.num_expert_demos ?? 180}</strong> ${t('rk60.hw2Demos', 'Demos')} · <strong>${hw2.num_test_episodes ?? 50}</strong> ${t('rk60.hw2TestEps', 'Test Eps')}</span>
+        <span class="rk60-b-chip gold">${t('rk60.hw2Perturb', 'Perturbation')}: <strong>±${noiseMm} mm</strong></span>
       </div>
       <div class="rk60-ood-grid">${cardsHtml}</div>
     </div>
@@ -446,20 +447,26 @@ export async function initRk60Workbench() {
       tab.addEventListener('click', () => activateBench(tab.dataset.bench));
     });
 
-    renderVepmBenchmarks(document.getElementById('vepmChart'), benchmarks.vepm);
-    renderHw1Benchmarks(document.getElementById('hw1Chart'), benchmarks.hw1);
-
     const hw2ChartEl = document.getElementById('hw2Chart');
     const oodSlider = document.getElementById('hw2OodSlider');
     const oodValueEl = document.getElementById('hw2OodValue');
-    const initOodIdx = oodSlider ? Number(oodSlider.value) || 0 : 0;
-    renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, initOodIdx, oodValueEl);
+
+    const renderAllBenchmarks = () => {
+      renderVepmBenchmarks(document.getElementById('vepmChart'), benchmarks.vepm);
+      renderHw1Benchmarks(document.getElementById('hw1Chart'), benchmarks.hw1);
+      const oodIdx = oodSlider ? Number(oodSlider.value) || 0 : 0;
+      renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, oodIdx, oodValueEl);
+    };
+
+    renderAllBenchmarks();
 
     if (oodSlider) {
       oodSlider.addEventListener('input', () => {
         renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, Number(oodSlider.value) || 0, oodValueEl);
       });
     }
+
+    window.addEventListener('portfolio:langchange', renderAllBenchmarks);
   }
 
   // --- PART 2: RK-60 3D Digital Twin ---
@@ -514,11 +521,13 @@ export async function initRk60Workbench() {
 
   // Pre-build telemetry table DOM once for zero-thrash live updates
   const telCells = {};
+  let telThLeg = null;
+  let telThYaw = null;
   if (telemetryEl) {
     telemetryEl.innerHTML = `
       <table class="rk60-tel-tbl">
         <thead>
-          <tr><th>Leg</th><th>Yaw</th><th>J1</th><th>J2</th></tr>
+          <tr><th data-tel-th="leg">${t('rk60.thLeg', 'Leg')}</th><th data-tel-th="yaw">${t('rk60.thYaw', 'Yaw')}</th><th>J1</th><th>J2</th></tr>
         </thead>
         <tbody>
           ${LEG_ORDER.map(
@@ -533,6 +542,8 @@ export async function initRk60Workbench() {
         </tbody>
       </table>
     `;
+    telThLeg = telemetryEl.querySelector('[data-tel-th="leg"]');
+    telThYaw = telemetryEl.querySelector('[data-tel-th="yaw"]');
     LEG_ORDER.forEach((leg) => {
       telCells[leg] = {
         dot: telemetryEl.querySelector(`[data-tel-dot="${leg}"]`),
@@ -566,7 +577,7 @@ export async function initRk60Workbench() {
   const updatePlayBtnUI = () => {
     if (!playBtn) return;
     const playingNow = isPlaying && !userPaused;
-    playBtn.textContent = playingNow ? 'Pause' : 'Play';
+    playBtn.textContent = playingNow ? t('rk60.pause', 'Pause') : t('rk60.play', 'Play');
     playBtn.setAttribute('aria-pressed', playingNow ? 'true' : 'false');
     playBtn.classList.toggle('active', playingNow);
   };
@@ -619,13 +630,17 @@ export async function initRk60Workbench() {
     });
   }
 
+  const syncWallBtn = () => {
+    if (!wallToggleBtn) return;
+    const isWall = wallTarget > 0.5;
+    wallToggleBtn.classList.toggle('active', isWall);
+    wallToggleBtn.setAttribute('aria-pressed', isWall ? 'true' : 'false');
+    wallToggleBtn.textContent = isWall
+      ? t('rk60.wall90', '90° Steel Wall → 0° Floor')
+      : t('rk60.wall0', '0° Flat Floor → 90° Wall');
+  };
+
   if (wallToggleBtn) {
-    const syncWallBtn = () => {
-      const isWall = wallTarget > 0.5;
-      wallToggleBtn.classList.toggle('active', isWall);
-      wallToggleBtn.setAttribute('aria-pressed', isWall ? 'true' : 'false');
-      wallToggleBtn.textContent = isWall ? '90° Steel Wall' : '0° Floor';
-    };
     syncWallBtn();
     wallToggleBtn.addEventListener('click', () => {
       wallTarget = wallTarget > 0.5 ? 0 : Math.PI / 2;
@@ -635,6 +650,34 @@ export async function initRk60Workbench() {
       needsRender = true;
     });
   }
+
+  // Subtle desktop keyboard gait switching (W/S/A/D/Q/E) when pointer is inside #shanghai-port
+  const sectionEl = document.getElementById('shanghai-port') || canvas.closest('section');
+  let pointerInSection = false;
+  if (sectionEl) {
+    sectionEl.addEventListener('pointerenter', () => {
+      pointerInSection = true;
+    });
+    sectionEl.addEventListener('pointerleave', () => {
+      pointerInSection = false;
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!pointerInSection || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      (e.target && e.target.isContentEditable)
+    ) {
+      return;
+    }
+    const cmd = String(e.key || '').toUpperCase();
+    if (cmd.length === 1 && gait.modes && gait.modes[cmd]) {
+      setMode(cmd);
+    }
+  });
 
   camBtns.forEach((btn) => {
     btn.addEventListener('click', () => applyCamPreset(btn.dataset.cam));
@@ -955,41 +998,30 @@ export async function initRk60Workbench() {
     // Painter's-algorithm sorted render
     scene.render('solid');
 
-    // Crisp viewport overlay labels (mode badge + wall inclination readout)
-    const ctx = scene.ctx;
-    ctx.save();
-    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(243, 230, 207, 0.72)';
-    const inclDeg = Math.round((wallAngle * 180) / Math.PI);
-    ctx.fillText(
-      `RK-60 · ${modeData.label || activeCmd} · INCLINATION ${inclDeg}°`,
-      14,
-      22
-    );
+    // Minimal physics cue only when climbing 90° wall (positioned clear of DOM top HUD)
     if (wallFactor > 0.5) {
-      ctx.fillStyle = 'rgba(226, 169, 91, 0.78)';
-      ctx.fillText('g = 9.81 m/s² ↓  (236 N/foot mag lock)', 14, 38);
+      const ctx = scene.ctx;
+      ctx.save();
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(226, 169, 91, 0.82)';
+      ctx.fillText('g = 9.81 m/s² ↓ · 236 N/foot mag lock', 14, 56);
+      ctx.restore();
     }
-    ctx.fillStyle = 'rgba(215, 176, 122, 0.48)';
-    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText('Drag to orbit · Shift+Scroll zoom · Dbl-click reset', scene.width - 14, scene.height - 12);
-    ctx.restore();
 
     // --- Update Live DOM HUD ---
-    if (phaseEl) phaseEl.textContent = frame.p;
+    if (phaseEl) phaseEl.textContent = `${t('rk60.phasePrefix', 'PHASE:')} ${frame.p}`;
     if (timeEl) timeEl.textContent = `${playTime.toFixed(2)}s`;
 
     const nGrounded = grounded.length;
     if (interlockEl) {
       if (nGrounded === 4) {
-        interlockEl.textContent = '4/4 MAGNETS LOCKED · SAFE';
+        interlockEl.textContent = t('rk60.lockAll', '4/4 MAGNETS LOCKED');
         interlockEl.dataset.state = 'safe';
       } else if (nGrounded >= 3) {
-        interlockEl.textContent = '3-OF-4 MAGNET LOCK: SAFE';
+        interlockEl.textContent = t('rk60.lockSafe', '3-OF-4 MAGNET LOCK: SAFE');
         interlockEl.dataset.state = 'safe';
       } else {
-        interlockEl.textContent = `INTERLOCK WARNING (${nGrounded}/4)`;
+        interlockEl.textContent = `${t('rk60.lockWarn', 'INTERLOCK WARNING')} (${nGrounded}/4)`;
         interlockEl.dataset.state = 'warn';
       }
     }
@@ -1011,6 +1043,16 @@ export async function initRk60Workbench() {
       }
     }
   }
+
+  // Refresh dynamic HUD strings immediately on EN/ZH language toggle
+  window.addEventListener('portfolio:langchange', () => {
+    updatePlayBtnUI();
+    syncWallBtn();
+    if (telThLeg) telThLeg.textContent = t('rk60.thLeg', 'Leg');
+    if (telThYaw) telThYaw.textContent = t('rk60.thYaw', 'Yaw');
+    needsRender = true;
+    renderFrame(0);
+  });
 
   // Main animation loop (CPU-conscious: idles when scrolled out of view)
   let lastTs = performance.now();

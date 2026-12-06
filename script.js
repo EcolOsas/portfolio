@@ -1,70 +1,155 @@
+import { initI18n, setLang, getLang, t } from './js/i18n.js';
 import { initRk60Workbench } from './js/rk60-twin.js';
 import { initTelLab } from './js/tel-lab.js';
 
-/* 1. HEADER SCROLL & MOBILE NAVIGATION */
-function initNavigation() {
-  const header = document.getElementById('siteHeader');
-  const menuToggle = document.getElementById('menuToggle');
-  const nav = document.querySelector('.nav');
+const CAN_HOVER = () =>
+  window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  if (header) {
-    const onScroll = () => {
-      header.classList.toggle('scrolled', window.scrollY > 40);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
+/* 1. BILINGUAL TOGGLE (EN / 繁中) */
+function initLangToggle() {
+  const btn = document.getElementById('langToggle');
+  if (!btn) return;
 
-  if (menuToggle && nav) {
-    const closeMenu = () => {
-      nav.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    };
-
-    menuToggle.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('open');
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
+  const syncToggleUI = () => {
+    const lang = getLang();
+    btn.querySelectorAll('[data-lang-opt]').forEach((el) => {
+      el.classList.toggle('active', el.dataset.langOpt === lang);
     });
+  };
 
-    nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
+  btn.addEventListener('click', () => {
+    setLang(getLang() === 'en' ? 'zh' : 'en');
+    syncToggleUI();
+  });
 
-    window.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && nav.classList.contains('open')) {
-        closeMenu();
-        menuToggle.focus();
+  window.addEventListener('portfolio:langchange', syncToggleUI);
+  syncToggleUI();
+}
+
+/* 2. FULLSCREEN SPLIT NAV OVERLAY */
+function initNavOverlay() {
+  const trigger = document.getElementById('navTrigger');
+  const overlay = document.getElementById('navOverlay');
+  const closeBtn = document.getElementById('navClose');
+  const previewImg = document.getElementById('navPreviewImg');
+  if (!trigger || !overlay) return;
+
+  const links = Array.from(overlay.querySelectorAll('.nav-overlay-links a'));
+  let lastFocused = null;
+
+  const openNav = () => {
+    lastFocused = document.activeElement;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    trigger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus();
+  };
+
+  const closeNav = (restoreFocus = false) => {
+    if (!overlay.classList.contains('open')) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (restoreFocus && lastFocused && typeof lastFocused.focus === 'function') {
+      lastFocused.focus();
+    }
+  };
+
+  trigger.addEventListener('click', () => {
+    if (overlay.classList.contains('open')) closeNav(true);
+    else openNav();
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', () => closeNav(true));
+
+  links.forEach((link) => {
+    const swapPreview = () => {
+      const src = link.dataset.preview;
+      if (src && previewImg && previewImg.getAttribute('src') !== src) {
+        previewImg.setAttribute('src', src);
       }
-    });
-  }
+    };
+    link.addEventListener('mouseenter', swapPreview);
+    link.addEventListener('focus', swapPreview);
+    link.addEventListener('click', () => closeNav(false));
+  });
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) closeNav(true);
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && overlay.classList.contains('open')) {
+      event.preventDefault();
+      closeNav(true);
+    }
+  });
 }
 
-/* 2. SCROLL REVEAL OBSERVER */
-function initRevealAnimations() {
-  const targets = document.querySelectorAll('.reveal');
-  if (!targets.length) return;
+/* 3. SCROLL PROGRESS RAIL & ACTIVE SECTION INDICATOR */
+function initScrollChoreography() {
+  const header = document.getElementById('siteHeader');
+  const railFill = document.getElementById('scrollProgress');
+  const indicator = document.getElementById('sectionIndicator');
+  const sections = Array.from(document.querySelectorAll('[data-section-key]'));
 
-  if (!('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('visible'));
-    return;
-  }
+  let activeKey = sections[0]?.dataset.sectionKey || 'sec.s00';
+  let ticking = false;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
+  const renderIndicator = () => {
+    if (!indicator) return;
+    indicator.setAttribute('data-i18n', activeKey);
+    const label = t(activeKey);
+    if (label && label !== activeKey) {
+      indicator.textContent = label;
+    }
+  };
+
+  const updateScroll = () => {
+    ticking = false;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const pct = Math.max(0, Math.min(100, (scrollY / maxScroll) * 100));
+
+    if (header) header.classList.toggle('scrolled', scrollY > 40);
+    if (railFill) railFill.style.height = `${pct.toFixed(2)}%`;
+
+    if (sections.length) {
+      const anchorY = window.innerHeight * 0.35;
+      let nextKey = sections[0].dataset.sectionKey;
+      for (let i = 0; i < sections.length; i++) {
+        const rect = sections[i].getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          nextKey = sections[i].dataset.sectionKey;
         }
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
-  );
+      }
+      if (nextKey && nextKey !== activeKey) {
+        activeKey = nextKey;
+        renderIndicator();
+      }
+    }
+  };
 
-  targets.forEach((el) => observer.observe(el));
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScroll);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('portfolio:langchange', renderIndicator);
+  updateScroll();
+  renderIndicator();
 }
 
-/* 3. GENERIC WORKBENCH TAB SWITCHER */
+/* 4. GENERIC WORKBENCH TAB SWITCHER */
 function initWorkbenches() {
   document.querySelectorAll('.workbench[data-workbench]').forEach((wb) => {
     const wbName = wb.dataset.workbench;
@@ -94,7 +179,6 @@ function initWorkbenches() {
 
     tabs.forEach((btn, idx) => {
       btn.addEventListener('click', () => activateTab(btn.dataset.tab));
-
       btn.addEventListener('keydown', (event) => {
         if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
         event.preventDefault();
@@ -107,9 +191,93 @@ function initWorkbenches() {
   });
 }
 
-/* 4. RK-60 HARDWARE HOTSPOT PINS */
+/* 5. HOVER-TO-SWAP FILMSTRIP SHOWCASE */
+function initFilmstrips() {
+  document.querySelectorAll('.filmstrip-showcase').forEach((showcase) => {
+    const slides = Array.from(showcase.querySelectorAll('.fs-slide[data-slide]'));
+    const thumbs = Array.from(showcase.querySelectorAll('.fs-thumb[data-target]'));
+    if (!slides.length || !thumbs.length) return;
+
+    let currentIdx = slides.findIndex((s) => s.classList.contains('active'));
+    if (currentIdx < 0) currentIdx = 0;
+
+    const activateSlide = (targetId, fromClick) => {
+      const nextIdx = slides.findIndex((s) => s.dataset.slide === String(targetId));
+      if (nextIdx < 0) return;
+
+      const changed = nextIdx !== currentIdx;
+      currentIdx = nextIdx;
+
+      slides.forEach((slide, idx) => {
+        const isActive = idx === nextIdx;
+        slide.classList.toggle('active', isActive);
+        const vid = slide.querySelector('video');
+        if (!vid) return;
+
+        if (!isActive) {
+          if (!vid.paused) vid.pause();
+        } else if (changed || fromClick) {
+          vid.muted = true;
+          if (fromClick && vid.currentTime > 0 && vid.ended) {
+            vid.currentTime = 0;
+          }
+          const playPromise = vid.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        }
+      });
+
+      thumbs.forEach((btn) => {
+        const isActive = btn.dataset.target === String(targetId);
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+    };
+
+    thumbs.forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        if (CAN_HOVER()) activateSlide(btn.dataset.target, false);
+      });
+      btn.addEventListener('click', () => {
+        activateSlide(btn.dataset.target, true);
+      });
+    });
+  });
+}
+
+/* 6. RK-60 COLLAPSIBLE BENCHMARKS DRAWER */
+function initBenchDrawer() {
+  const toggleBtn = document.getElementById('rk60BenchToggle');
+  const drawer = document.getElementById('rk60BenchDrawer');
+  if (!toggleBtn || !drawer) return;
+
+  const syncButtonLabel = () => {
+    const isOpen = drawer.classList.contains('open');
+    const key = isOpen ? 'rk60.benchHide' : 'rk60.benchBtn';
+    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    drawer.setAttribute('aria-hidden', String(!isOpen));
+    toggleBtn.setAttribute('data-i18n', key);
+    const label = t(key);
+    if (label && label !== key) {
+      toggleBtn.textContent = label;
+    } else {
+      toggleBtn.textContent = isOpen ? 'Hide Benchmarks ↑' : 'Benchmarks & OOD Data ↓';
+    }
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    drawer.classList.toggle('open');
+    syncButtonLabel();
+  });
+
+  window.addEventListener('portfolio:langchange', syncButtonLabel);
+  syncButtonLabel();
+}
+
+/* 7. RK-60 HARDWARE HOTSPOT PINS */
 function initHardwareHotspots() {
-  const pins = Array.from(document.querySelectorAll('.hotspot-pin'));
+  const pins = Array.from(document.querySelectorAll('.hotspot-pin[data-hs]'));
   const card = document.getElementById('rk60HotspotCard');
   if (!pins.length || !card) return;
 
@@ -117,53 +285,134 @@ function initHardwareHotspots() {
   const titleEl = document.getElementById('rk60HotspotTitle');
   const detailEl = document.getElementById('rk60HotspotDetail');
 
-  const selectPin = (activePin) => {
+  let activeHs = pins.find((p) => p.classList.contains('active'))?.dataset.hs || '1';
+
+  const renderHotspot = (hsNum) => {
+    activeHs = String(hsNum);
     pins.forEach((pin) => {
-      const isMatch = pin === activePin;
-      pin.classList.toggle('active', isMatch);
-      pin.setAttribute('aria-pressed', String(isMatch));
+      const on = pin.dataset.hs === activeHs;
+      pin.classList.toggle('active', on);
+      pin.setAttribute('aria-pressed', String(on));
     });
 
-    const num = activePin.dataset.pin || activePin.textContent.trim();
-    const title = activePin.dataset.title || '';
-    const detail = activePin.dataset.detail || '';
+    const titleKey = `rk60.hs${activeHs}t`;
+    const detailKey = `rk60.hs${activeHs}d`;
 
-    if (indexEl) indexEl.textContent = `SUBSYSTEM 0${num} / 0${pins.length}`;
-    if (titleEl) titleEl.textContent = title;
-    if (detailEl) detailEl.textContent = detail;
+    if (indexEl) indexEl.textContent = `0${activeHs} / 0${pins.length}`;
+    if (titleEl) {
+      titleEl.setAttribute('data-i18n', titleKey);
+      const val = t(titleKey);
+      if (val && val !== titleKey) titleEl.textContent = val;
+    }
+    if (detailEl) {
+      detailEl.setAttribute('data-i18n', detailKey);
+      const val = t(detailKey);
+      if (val && val !== detailKey) detailEl.textContent = val;
+    }
   };
 
   pins.forEach((pin) => {
-    pin.addEventListener('click', () => selectPin(pin));
+    pin.addEventListener('click', () => renderHotspot(pin.dataset.hs));
+  });
+
+  window.addEventListener('portfolio:langchange', () => renderHotspot(activeHs));
+  renderHotspot(activeHs);
+}
+
+/* 8. NEUROSTIM MINI SHOWCASE */
+function initMiniShowcases() {
+  document.querySelectorAll('.mini-showcase').forEach((box) => {
+    const slides = Array.from(box.querySelectorAll('.mini-slide[data-mini-slide]'));
+    const thumbs = Array.from(box.querySelectorAll('.mini-thumb[data-mini-target]'));
+    if (!slides.length || !thumbs.length) return;
+
+    const activate = (target) => {
+      const targetStr = String(target);
+      slides.forEach((s) => s.classList.toggle('active', s.dataset.miniSlide === targetStr));
+      thumbs.forEach((b) => {
+        const on = b.dataset.miniTarget === targetStr;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+    };
+
+    thumbs.forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        if (CAN_HOVER()) activate(btn.dataset.miniTarget);
+      });
+      btn.addEventListener('click', () => activate(btn.dataset.miniTarget));
+    });
   });
 }
 
-/* 5. FRC 6998 TIMELINE SWITCHER */
-function initFrcTimeline() {
-  const eraButtons = Array.from(document.querySelectorAll('.frc-era-btn[data-era]'));
-  const eraCards = Array.from(document.querySelectorAll('.frc-era-card[data-era-card]'));
-  if (!eraButtons.length || !eraCards.length) return;
+/* 9. HORIZONTAL GALLERY (ARROWS + POINTER DRAG) */
+function initHorizontalGalleries() {
+  document.querySelectorAll('.h-gallery-wrap').forEach((wrap) => {
+    const track = wrap.querySelector('.h-gallery');
+    const prevBtn = wrap.querySelector('.h-gallery-prev');
+    const nextBtn = wrap.querySelector('.h-gallery-next');
+    if (!track) return;
 
-  const selectEra = (era) => {
-    eraButtons.forEach((btn) => {
-      const active = btn.dataset.era === era;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', String(active));
+    const stepSize = () => Math.max(280, Math.round(track.clientWidth * 0.65));
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -stepSize(), behavior: 'smooth' });
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: stepSize(), behavior: 'smooth' });
+      });
+    }
+
+    let isDown = false;
+    let startX = 0;
+    let startLeft = 0;
+    let dragged = false;
+
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch') return;
+      isDown = true;
+      dragged = false;
+      startX = event.clientX;
+      startLeft = track.scrollLeft;
+      track.classList.add('dragging');
     });
 
-    eraCards.forEach((card) => {
-      const active = card.dataset.eraCard === era;
-      card.classList.toggle('active', active);
-      card.setAttribute('aria-hidden', String(!active));
+    track.addEventListener('pointermove', (event) => {
+      if (!isDown) return;
+      const dx = event.clientX - startX;
+      if (Math.abs(dx) > 6) dragged = true;
+      track.scrollLeft = startLeft - dx;
     });
-  };
 
-  eraButtons.forEach((btn) => {
-    btn.addEventListener('click', () => selectEra(btn.dataset.era));
+    const endDrag = () => {
+      if (!isDown) return;
+      isDown = false;
+      track.classList.remove('dragging');
+    };
+
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('pointerleave', endDrag);
+
+    // Suppress accidental lightbox open right after drag-scrolling
+    track.addEventListener(
+      'click',
+      (event) => {
+        if (dragged) {
+          event.preventDefault();
+          event.stopPropagation();
+          dragged = false;
+        }
+      },
+      true
+    );
   });
 }
 
-/* 6. STACK CATEGORY FILTER PILLS */
+/* 10. STACK CATEGORY FILTER PILLS */
 function initStackFilters() {
   const filters = Array.from(document.querySelectorAll('.stack-filter[data-filter]'));
   const tags = Array.from(document.querySelectorAll('.stack-tag[data-cat]'));
@@ -177,7 +426,6 @@ function initStackFilters() {
         f.classList.toggle('active', active);
         f.setAttribute('aria-pressed', String(active));
       });
-
       tags.forEach((tag) => {
         const matches = selected === 'all' || tag.dataset.cat === selected;
         tag.classList.toggle('dimmed', !matches);
@@ -186,7 +434,7 @@ function initStackFilters() {
   });
 }
 
-/* 7. AUTO-PAUSE OFF-SCREEN VIDEOS */
+/* 11. AUTO-PAUSE OFF-SCREEN VIDEOS */
 function initVideoAutoPause() {
   const videos = document.querySelectorAll('video');
   if (!videos.length || !('IntersectionObserver' in window)) return;
@@ -206,7 +454,7 @@ function initVideoAutoPause() {
   videos.forEach((video) => observer.observe(video));
 }
 
-/* 8. GLOBAL KEYBOARD-ACCESSIBLE LIGHTBOX */
+/* 12. GLOBAL KEYBOARD-ACCESSIBLE LIGHTBOX */
 function initLightbox() {
   const modal = document.getElementById('mediaLightbox');
   const closeBtn = document.getElementById('lightboxClose');
@@ -223,16 +471,24 @@ function initLightbox() {
   let currentIndex = 0;
   let lastFocused = null;
 
+  const resolveCaption = (el) => {
+    const key = el.dataset.i18nCaption;
+    if (key) {
+      const translated = t(key);
+      if (translated && translated !== key) return translated;
+    }
+    return el.dataset.caption || el.getAttribute('alt') || '';
+  };
+
   const renderItem = (index) => {
     currentIndex = (index + items.length) % items.length;
     const sourceEl = items[currentIndex];
     const src = sourceEl.getAttribute('src') || sourceEl.dataset.src || '';
     const alt = sourceEl.getAttribute('alt') || '';
-    const caption = sourceEl.dataset.caption || alt;
 
     imgEl.src = src;
     imgEl.alt = alt;
-    captionEl.textContent = caption;
+    captionEl.textContent = resolveCaption(sourceEl);
   };
 
   const openAt = (index, triggerEl) => {
@@ -266,7 +522,7 @@ function initLightbox() {
     });
   });
 
-  // Wire dedicated zoom buttons (e.g., inside the RK-60 hotspot card)
+  // Wire dedicated zoom buttons (e.g., RK-60 hotspot card)
   document.querySelectorAll('.hotspot-zoom-btn[data-zoom-src]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetSrc = btn.dataset.zoomSrc;
@@ -294,6 +550,10 @@ function initLightbox() {
     if (event.target === modal) closeModal();
   });
 
+  window.addEventListener('portfolio:langchange', () => {
+    if (modal.classList.contains('open')) renderItem(currentIndex);
+  });
+
   window.addEventListener('keydown', (event) => {
     if (!modal.classList.contains('open')) return;
     if (event.key === 'Escape') {
@@ -309,7 +569,7 @@ function initLightbox() {
   });
 }
 
-/* 9. INITIALIZE INTERACTIVE 3D & BENCHMARK LABS SAFELY */
+/* 13. INITIALIZE 3D LABS SAFELY */
 async function initLabs() {
   try {
     await Promise.resolve(initRk60Workbench());
@@ -325,11 +585,21 @@ async function initLabs() {
 }
 
 function bootstrap() {
-  initNavigation();
-  initRevealAnimations();
+  try {
+    initI18n();
+  } catch (error) {
+    console.error('[i18n] Failed to initialize:', error);
+  }
+
+  initLangToggle();
+  initNavOverlay();
+  initScrollChoreography();
   initWorkbenches();
+  initFilmstrips();
+  initBenchDrawer();
   initHardwareHotspots();
-  initFrcTimeline();
+  initMiniShowcases();
+  initHorizontalGalleries();
   initStackFilters();
   initVideoAutoPause();
   initLightbox();

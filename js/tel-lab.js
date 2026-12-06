@@ -9,6 +9,15 @@ import {
   rz,
   mulMat3Vec3,
 } from './engine3d.js';
+import { t, getLang } from './i18n.js';
+
+const PART_I18N = {
+  frisbee_feeder: { title: 'tel.pFeeder', role: 'tel.pFeederRole' },
+  cannon_aim_hold: { title: 'tel.pAim', role: 'tel.pAimRole' },
+  elevation_servo: { title: 'tel.pPitch', role: 'tel.pPitchRole' },
+  servo_holder: { title: 'tel.pHolder', role: 'tel.pHolderRole' },
+  rk60_foot: { title: 'tel.pFoot', role: 'tel.pFootRole' },
+};
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -112,9 +121,17 @@ async function initCadInspector() {
     const entry = meshCache[activePartKey];
     if (!entry) return;
     const p = entry.part;
-    if (titleEl) titleEl.textContent = p.name || activePartKey;
+    const i18nKeys = PART_I18N[activePartKey];
+    if (titleEl) {
+      titleEl.textContent = i18nKeys
+        ? t(i18nKeys.title, p.name || activePartKey)
+        : p.name || activePartKey;
+    }
     if (metaEl) {
-      const parts = [p.project, p.material, p.role].filter(Boolean);
+      const roleText = i18nKeys ? t(i18nKeys.role, p.role || '') : p.role;
+      const parts = getLang() === 'zh'
+        ? [roleText].filter(Boolean)
+        : [p.project, p.material, roleText].filter(Boolean);
       metaEl.textContent = parts.join(' · ');
     }
     if (dimsEl && Array.isArray(p.dims_mm)) {
@@ -123,7 +140,7 @@ async function initCadInspector() {
     }
     if (trisEl) {
       const nTris = p.triangles ?? entry.tris.length;
-      trisEl.textContent = `${nTris.toLocaleString()} triangles`;
+      trisEl.textContent = `${nTris.toLocaleString()} ${t('tel.trisUnit', 'triangles')}`;
     }
   };
 
@@ -243,22 +260,6 @@ async function initCadInspector() {
     }
 
     scene.render(renderMode);
-
-    // Corner HUD label
-    const ctx = scene.ctx;
-    ctx.save();
-    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(243, 230, 207, 0.72)';
-    ctx.fillText(
-      `CAD INSPECTOR · ${renderMode.toUpperCase()} · ${entry.tris.length} TRIS`,
-      14,
-      22
-    );
-    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(215, 176, 122, 0.48)';
-    ctx.textAlign = 'right';
-    ctx.fillText('Drag to orbit · Shift+Scroll zoom · Dbl-click reset', scene.width - 14, scene.height - 12);
-    ctx.restore();
   }
 
   let lastTs = performance.now();
@@ -279,6 +280,11 @@ async function initCadInspector() {
       const rect = (canvas.parentElement || canvas).getBoundingClientRect();
       isVisible = rect.width > 10 && rect.height > 10;
       scene.resize();
+      needsRender = true;
+      renderFrame(0);
+    },
+    refreshLang() {
+      updateMetaUI();
       needsRender = true;
       renderFrame(0);
     },
@@ -854,15 +860,18 @@ function initPidTurretSandbox() {
     }
     ctx.restore();
 
-    // Top camera HUD bar
+    // Camera sensor readout positioned cleanly below DOM top HUD badges
     ctx.save();
-    ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(243, 230, 207, 0.8)';
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(243, 230, 207, 0.68)';
     ctx.textAlign = 'left';
-    ctx.fillText('RPi 5 · YOLOv11n · 640×480 · 21.4 FPS', 12, 18);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(215, 176, 122, 0.65)';
-    ctx.fillText('Drag target horizontally to test PID tracking', width - 12, 18);
+    const hudY = width < 460 ? 64 : 46;
+    ctx.fillText('RPi 5 · YOLOv11n · 640×480 · 21.4 FPS', 12, hudY);
+    if (width >= 460) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(215, 176, 122, 0.62)';
+      ctx.fillText(t('tel.pidHint', 'Drag target in FOV'), width - 12, hudY);
+    }
 
     // Center coordinate tag x=320
     ctx.textAlign = 'center';
@@ -1064,13 +1073,13 @@ function initPidTurretSandbox() {
         if (a > peakAbs) peakAbs = a;
       }
       if (crossings >= 2 && peakAbs > 18) {
-        statusEl.textContent = 'OSCILLATING (OVERTUNED)';
+        statusEl.textContent = t('tel.pidOscState', 'OSCILLATING');
         statusEl.dataset.state = 'warn';
       } else if (isLocked && Math.abs(state.turretVelDegS) < 4) {
-        statusEl.textContent = 'LOCKED · ON TARGET';
+        statusEl.textContent = t('tel.pidLocked', 'LOCKED · ON TARGET');
         statusEl.dataset.state = 'locked';
       } else {
-        statusEl.textContent = 'SLEWING · TRACKING';
+        statusEl.textContent = t('tel.pidTracking', 'SLEWING · TRACKING');
         statusEl.dataset.state = 'tracking';
       }
     }
@@ -1098,6 +1107,9 @@ function initPidTurretSandbox() {
       resize();
       draw();
     },
+    refreshLang() {
+      draw();
+    },
   };
 }
 
@@ -1112,5 +1124,10 @@ export async function initTelLab() {
       if (cadCtrl) cadCtrl.wake();
       if (pidCtrl) pidCtrl.wake();
     });
+  });
+
+  window.addEventListener('portfolio:langchange', () => {
+    if (cadCtrl) cadCtrl.refreshLang();
+    if (pidCtrl) pidCtrl.refreshLang();
   });
 }
