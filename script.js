@@ -267,49 +267,6 @@ function initBenchDrawer() {
 }
 
 /* 7. RK-60 HARDWARE HOTSPOT PINS */
-function initHardwareHotspots() {
-  const pins = Array.from(document.querySelectorAll('.hotspot-pin[data-hs]'));
-  const card = document.getElementById('rk60HotspotCard');
-  if (!pins.length || !card) return;
-
-  const indexEl = document.getElementById('rk60HotspotIndex');
-  const titleEl = document.getElementById('rk60HotspotTitle');
-  const detailEl = document.getElementById('rk60HotspotDetail');
-
-  let activeHs = pins.find((p) => p.classList.contains('active'))?.dataset.hs || '1';
-
-  const renderHotspot = (hsNum) => {
-    activeHs = String(hsNum);
-    pins.forEach((pin) => {
-      const on = pin.dataset.hs === activeHs;
-      pin.classList.toggle('active', on);
-      pin.setAttribute('aria-pressed', String(on));
-    });
-
-    const titleKey = `rk60.hs${activeHs}t`;
-    const detailKey = `rk60.hs${activeHs}d`;
-
-    if (indexEl) indexEl.textContent = `0${activeHs} / 0${pins.length}`;
-    if (titleEl) {
-      titleEl.setAttribute('data-i18n', titleKey);
-      const val = t(titleKey);
-      if (val && val !== titleKey) titleEl.textContent = val;
-    }
-    if (detailEl) {
-      detailEl.setAttribute('data-i18n', detailKey);
-      const val = t(detailKey);
-      if (val && val !== detailKey) detailEl.textContent = val;
-    }
-  };
-
-  pins.forEach((pin) => {
-    pin.addEventListener('click', () => renderHotspot(pin.dataset.hs));
-  });
-
-  window.addEventListener('portfolio:langchange', () => renderHotspot(activeHs));
-  renderHotspot(activeHs);
-}
-
 /* 8. NEUROSTIM MINI SHOWCASE */
 function initMiniShowcases() {
   document.querySelectorAll('.mini-showcase').forEach((box) => {
@@ -570,7 +527,6 @@ function bootstrap() {
   initWorkbenches();
   initFilmstrips();
   initBenchDrawer();
-  initHardwareHotspots();
   initMiniShowcases();
   initHorizontalGalleries();
   initStackFilters();

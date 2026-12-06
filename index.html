@@ -212,19 +212,43 @@
               <div class="hotspot-stage">
                 <img
                   src="assets/media/rk60-hardware.jpg"
-                  alt="RK-60 12-DOF benchtop quadruped hardware with subsystem hotspots"
+                  alt="RK-60 12-DOF benchtop quadruped hardware"
                   data-lightbox
                   data-i18n-caption="rk60.c0"
-                  data-caption="Physical RK-60 benchtop prototype — click pins for subsystem specs.">
-                <button class="hotspot-pin active" type="button" style="left: 21%; top: 65%;" data-hs="1" aria-pressed="true" aria-label="Subsystem 1">1</button>
-                <button class="hotspot-pin" type="button" style="left: 60%; top: 55%;" data-hs="2" aria-pressed="false" aria-label="Subsystem 2">2</button>
-                <button class="hotspot-pin" type="button" style="left: 75%; top: 14%;" data-hs="3" aria-pressed="false" aria-label="Subsystem 3">3</button>
-                <button class="hotspot-pin" type="button" style="left: 44%; top: 66%;" data-hs="4" aria-pressed="false" aria-label="Subsystem 4">4</button>
+                  data-caption="Physical RK-60 12-DOF benchtop prototype on the lab bench.">
               </div>
-              <aside class="hotspot-card" id="rk60HotspotCard" aria-live="polite">
-                <span class="hotspot-badge" id="rk60HotspotIndex">01 / 04</span>
-                <h3 class="hotspot-title" id="rk60HotspotTitle" data-i18n="rk60.hs1t">12× RealMan WHJ60 Drives</h3>
-                <p class="hotspot-detail" id="rk60HotspotDetail" data-i18n="rk60.hs1d">3-DOF/leg · 23.0 V bus · 30/60/60 N·m · 12/12 online @ 27–35 °C, 0 errors.</p>
+              <aside class="hotspot-card" id="rk60HotspotCard">
+                <span class="hotspot-badge" data-i18n="rk60.specLabel">HARDWARE SPEC · 4 SUBSYSTEMS</span>
+                <ul class="spec-list">
+                  <li>
+                    <span class="spec-num">01</span>
+                    <div>
+                      <h3 class="hotspot-title" data-i18n="rk60.hs1t">12× RealMan WHJ60 Drives</h3>
+                      <p class="hotspot-detail" data-i18n="rk60.hs1d">3-DOF/leg · 23.0 V bus · 30/60/60 N·m · 12/12 online @ 27–35 °C, 0 errors.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="spec-num">02</span>
+                    <div>
+                      <h3 class="hotspot-title" data-i18n="rk60.hs2t">3K Carbon Links (L2=281 mm)</h3>
+                      <p class="hotspot-detail" data-i18n="rk60.hs2d">Z-X-X chain verified against 623-solid STEP CAD · ±90° pitch stop calibrated to ready_2.2.2.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="spec-num">03</span>
+                    <div>
+                      <h3 class="hotspot-title" data-i18n="rk60.hs3t">LS-P80/38 Magnetic Feet</h3>
+                      <p class="hotspot-detail" data-i18n="rk60.hs3d">Ø80 mm switchable magnets (236.3 N adhesion, μ=0.468) + 45° passive spherical ankle.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="spec-num">04</span>
+                    <div>
+                      <h3 class="hotspot-title" data-i18n="rk60.hs4t">Dual CAN-FD &amp; Power Bus</h3>
+                      <p class="hotspot-detail" data-i18n="rk60.hs4d">can2 Left / can3 Right @ 1M/5M on Jetson AGX Orin · E-Stop never drops magnet hold.</p>
+                    </div>
+                  </li>
+                </ul>
                 <button class="ctrl-btn hotspot-zoom-btn" id="rk60HotspotZoom" type="button" data-zoom-src="assets/media/rk60-hardware.jpg" data-i18n="rk60.hsZoom">Zoom Photo ↗</button>
               </aside>
             </div>
