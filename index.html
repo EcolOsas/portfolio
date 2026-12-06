@@ -75,49 +75,108 @@
 
   <main>
 
-    <!-- /00 HERO -->
+    <!-- /00 HERO — in-world display bay. Title sits on the center screen. -->
     <section id="top" class="hero" data-section-key="sec.s00">
-      <div class="hero-media">
-        <img src="assets/media/rk60-hardware.jpg" alt="RK-60 12-DOF magnetic wall-climbing quadruped">
-        <video class="hero-video" muted loop playsinline preload="auto" poster="assets/videos/rk60-control-poster.jpg" aria-hidden="true" tabindex="-1" data-autoplay="hero">
-          <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
-        </video>
-        <div class="hero-scrim" aria-hidden="true"></div>
+      <canvas id="heroBay" class="hero-bay" aria-hidden="true"></canvas>
+
+      <div class="billboard">
+        <aside class="screen screen-side screen-left" aria-labelledby="heroFeedLabel">
+          <div class="screen-bezel">
+            <div class="screen-face">
+              <div class="screen-status">
+                <span class="screen-live"><i aria-hidden="true"></i><span id="heroFeedLabel" data-i18n="hero.feed">LIVE · RK-60</span></span>
+                <span class="screen-ch">CH-02</span>
+              </div>
+              <div class="screen-feed">
+                <img src="assets/videos/rk60-control-poster.jpg" alt="RK-60 12-DOF benchtop motion, paused">
+                <video class="hero-video" muted loop playsinline preload="auto" poster="assets/videos/rk60-control-poster.jpg" aria-hidden="true" tabindex="-1" data-autoplay="hero">
+                  <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
+                </video>
+              </div>
+              <p class="screen-note" data-i18n="hero.feedNote">Bench footage · 50 Hz</p>
+            </div>
+            <div class="screen-scan" aria-hidden="true"></div>
+            <div class="screen-beam" aria-hidden="true"></div>
+            <div class="screen-glass" aria-hidden="true"></div>
+            <div class="screen-distress" aria-hidden="true"></div>
+          </div>
+        </aside>
+
+        <div class="screen screen-main">
+          <div class="screen-bezel">
+            <div class="screen-face screen-face-main">
+              <p class="screen-kicker hero-eyebrow" data-i18n="hero.eyebrow">FUDAN UNIVERSITY · SHANGHAI · NCU ME</p>
+              <div class="screen-title-block">
+                <h1 class="screen-title">白龍王</h1>
+                <span class="screen-tick" aria-hidden="true"></span>
+                <p class="screen-sub hero-sub" data-i18n="hero.sub">Robotics, VLA manipulation &amp; physical hardware — built from CAD to closed-loop control.</p>
+              </div>
+            </div>
+            <div class="screen-scan" aria-hidden="true"></div>
+            <div class="screen-beam" aria-hidden="true"></div>
+            <div class="screen-glass" aria-hidden="true"></div>
+            <div class="screen-distress" aria-hidden="true"></div>
+          </div>
+          <div class="screen-reflect" aria-hidden="true"><span>白龍王</span></div>
+        </div>
+
+        <aside class="screen screen-side screen-right">
+          <div class="screen-bezel">
+            <div class="screen-face">
+              <div class="screen-status">
+                <span data-i18n="hero.specHead">SPEC</span>
+                <span class="screen-ch">04</span>
+              </div>
+              <div class="screen-data hero-metrics">
+                <div class="hero-metric">
+                  <span class="metric-val" data-i18n="hero.m1v">12-DOF</span>
+                  <span class="metric-lbl" data-i18n="hero.m1l">RK-60 Climbing Quadruped</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="metric-val" data-i18n="hero.m2v">54.5 kg</span>
+                  <span class="metric-lbl" data-i18n="hero.m2l">TEL Vision Frisbee Turret</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="metric-val" data-i18n="hero.m3v">FRC 6998</span>
+                  <span class="metric-lbl" data-i18n="hero.m3l">Regional Winner · Houston Coach</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="metric-val" data-i18n="hero.m4v">4 LANG</span>
+                  <span class="metric-lbl" data-i18n="hero.m4l">繁中 · EN 7.5 · JA N2 · VI</span>
+                </div>
+              </div>
+            </div>
+            <div class="screen-scan" aria-hidden="true"></div>
+            <div class="screen-beam" aria-hidden="true"></div>
+            <div class="screen-glass" aria-hidden="true"></div>
+          </div>
+        </aside>
       </div>
 
-      <div class="hero-main">
-        <p class="hero-eyebrow" data-i18n="hero.eyebrow">FUDAN UNIVERSITY · SHANGHAI · NCU ME</p>
-        <h1 class="hero-title">白龍王<span>.</span></h1>
-        <p class="hero-sub" data-i18n="hero.sub">Robotics, VLA manipulation &amp; physical hardware — built from CAD to closed-loop control.</p>
+      <div class="hero-deck">
         <div class="hero-actions">
           <a href="#shanghai-port" class="btn-primary" data-i18n="hero.cta">Explore 3D Labs →</a>
           <a href="#contact" class="btn-outline" data-i18n="hero.contact">Contact</a>
         </div>
-      </div>
-
-      <div class="hero-bottom">
-        <div class="hero-metrics">
-          <div class="hero-metric">
-            <span class="metric-val" data-i18n="hero.m1v">12-DOF</span>
-            <span class="metric-lbl" data-i18n="hero.m1l">RK-60 Climbing Quadruped</span>
-          </div>
-          <div class="hero-metric">
-            <span class="metric-val" data-i18n="hero.m2v">54.5 kg</span>
-            <span class="metric-lbl" data-i18n="hero.m2l">TEL Vision Frisbee Turret</span>
-          </div>
-          <div class="hero-metric">
-            <span class="metric-val" data-i18n="hero.m3v">FRC 6998</span>
-            <span class="metric-lbl" data-i18n="hero.m3l">Regional Winner · Houston Coach</span>
-          </div>
-          <div class="hero-metric">
-            <span class="metric-val" data-i18n="hero.m4v">4 LANG</span>
-            <span class="metric-lbl" data-i18n="hero.m4l">繁中 · EN 7.5 · JA N2 · VI</span>
-          </div>
-        </div>
-        <a href="#shanghai-port" class="scroll-cue">
+        <a href="#rk60-assembly" class="scroll-cue">
           <span class="dashed-sq" aria-hidden="true">↓</span>
           <span data-i18n="hero.scroll">SCROLL</span>
         </a>
+      </div>
+    </section>
+
+    <!-- Bridge: scroll eases the RK-60 apart, then the lab chapter follows. -->
+    <section id="rk60-assembly" class="explode-seq" data-section-key="sec.explode" aria-labelledby="explodeKicker">
+      <div class="explode-sticky">
+        <canvas id="explodeCanvas" aria-label="RK-60 quadruped separating into parts as the page scrolls"></canvas>
+        <div class="explode-vignette" aria-hidden="true"></div>
+        <div class="explode-copy">
+          <p class="explode-index" data-i18n="explode.index">00</p>
+          <h2 id="explodeKicker" class="explode-kicker" data-i18n="explode.kicker">RK-60</h2>
+          <span class="explode-rule" aria-hidden="true"></span>
+          <p class="explode-caption" data-i18n="explode.caption">Twelve joints, pulled slowly apart.</p>
+          <p class="explode-hold" data-i18n="explode.hold">The lab begins when the body is fully open.</p>
+        </div>
       </div>
     </section>
 

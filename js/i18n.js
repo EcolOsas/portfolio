@@ -19,6 +19,7 @@ const DICT = {
 
     // sec
     'sec.s00': '/00 INTRO',
+    'sec.explode': '/00 ASSEMBLY',
     'sec.s01': '/01 RK-60',
     'sec.s02': '/02 CENTRAL D',
     'sec.s03': '/03 FRC 6998',
@@ -39,6 +40,20 @@ const DICT = {
     'hero.m3l': 'Regional Winner · Houston Coach',
     'hero.m4v': '4 LANG',
     'hero.m4l': '繁中 · EN 7.5 · JA N2 · VI',
+    'hero.feed': 'LIVE · RK-60',
+    'hero.feedNote': 'Bench footage · 50 Hz',
+    'hero.specHead': 'SPEC',
+
+    'explode.index': '00',
+    'explode.kicker': 'RK-60',
+    'explode.caption': 'Twelve joints, pulled slowly apart.',
+    'explode.hold': 'The lab begins when the body is fully open.',
+    'explode.aria': 'RK-60 quadruped separating into parts as the page scrolls',
+    'explode.lChassis': 'CHASSIS',
+    'explode.lCompute': 'JETSON AGX',
+    'explode.lHub': 'WHJ60',
+    'explode.lLink': 'CARBON LINK',
+    'explode.lFoot': 'MAGNET Ø80',
 
     // rk60
     'rk60.kicker': '/01 · SHANGHAI PORT & FUDAN LAB · 2026',
@@ -287,6 +302,7 @@ const DICT = {
 
     // sec
     'sec.s00': '/00 首頁',
+    'sec.explode': '/00 分解',
     'sec.s01': '/01 上海港 RK-60',
     'sec.s02': '/02 威力盃飛盤機',
     'sec.s03': '/03 高中 FRC 6998',
@@ -307,6 +323,20 @@ const DICT = {
     'hero.m3l': '區賽冠軍 · 休士頓隨團教練',
     'hero.m4v': '4 LANG',
     'hero.m4l': '繁中 · 雅思 7.5 · 日檢 N2 · 越語',
+    'hero.feed': '即時 · RK-60',
+    'hero.feedNote': '實機畫面 · 50 Hz',
+    'hero.specHead': '規格',
+
+    'explode.index': '00',
+    'explode.kicker': 'RK-60',
+    'explode.caption': '十二具關節，隨捲動緩緩分開。',
+    'explode.hold': '機體完全展開後，實驗室才開始。',
+    'explode.aria': 'RK-60 四足隨頁面捲動逐漸分解',
+    'explode.lChassis': '機體',
+    'explode.lCompute': 'JETSON AGX',
+    'explode.lHub': 'WHJ60 關節',
+    'explode.lLink': '碳纖連桿',
+    'explode.lFoot': '磁吸足 Ø80',
 
     // rk60
     'rk60.kicker': '/01 · 上海港專案 & 復旦實驗室 · 2026',

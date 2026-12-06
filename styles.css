@@ -22,7 +22,7 @@
   --emerald: #34c78e;
   --emerald-soft: rgba(52, 199, 142, 0.16);
   --display: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --radius: 2px;
 }
 
@@ -811,6 +811,459 @@ code {
   border-color: var(--gold);
   background: rgba(224, 155, 67, 0.1);
   transform: translateY(2px);
+}
+
+/* ==========================================================================
+   2b. IN-WORLD TITLE BAY + SCROLL-DRIVEN EXPLODED VIEW
+   The center screen carries 白龍王. Side screens are a live feed and a spec slate.
+   Scroll through .explode-seq eases the RK-60 apart; it does not trap the wheel.
+   ========================================================================== */
+
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(18px, 3vh, 36px);
+  padding: clamp(88px, 11vh, 120px) clamp(18px, 4vw, 64px) clamp(22px, 3.5vh, 40px);
+  background: #06080b;
+  border-bottom: 0;
+}
+
+.hero-bay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.billboard {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.78fr) minmax(0, 2.15fr) minmax(150px, 0.78fr);
+  gap: clamp(16px, 2.2vw, 34px);
+  align-items: center;
+  perspective: 1600px;
+  transform-style: preserve-3d;
+}
+
+.screen {
+  position: relative;
+  transform-style: preserve-3d;
+  min-width: 0;
+}
+
+.screen-main {
+  height: auto;
+  transform: translateZ(18px);
+}
+
+.screen-main .screen-bezel {
+  height: clamp(380px, 54vh, 560px);
+}
+
+.screen-side {
+  height: clamp(300px, 46vh, 470px);
+}
+
+.screen-left {
+  transform: rotateY(15deg) translateZ(-28px);
+}
+
+.screen-right {
+  transform: rotateY(-15deg) translateZ(-28px);
+}
+
+.screen-bezel {
+  position: relative;
+  height: 100%;
+  background: #050607;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.screen-face {
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 42%, rgba(16, 46, 50, 0.45), transparent 70%),
+    linear-gradient(180deg, #10181c 0%, #070c0e 100%);
+  overflow: hidden;
+}
+
+.screen-face-main {
+  justify-content: flex-start;
+  padding: clamp(18px, 2.4vw, 36px) clamp(20px, 3vw, 46px) clamp(16px, 2vw, 28px);
+}
+
+.screen-kicker {
+  color: rgba(140, 214, 206, 0.86);
+  letter-spacing: 0.2em;
+}
+
+.screen-title-block {
+  margin: auto 0;
+  max-width: 100%;
+}
+
+.screen-title {
+  font-family: var(--display);
+  font-size: clamp(72px, 8.6vw, 128px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #f6f1e8;
+  text-shadow:
+    -1px 0 0 rgba(90, 196, 196, 0.55),
+    1px 0 0 rgba(226, 164, 90, 0.45),
+    0 0 42px rgba(120, 210, 200, 0.18);
+  animation: phosphor 11s steps(1, end) infinite;
+}
+
+.screen-tick {
+  display: block;
+  width: 42px;
+  height: 2px;
+  margin: 18px 0 16px;
+  background: linear-gradient(90deg, #e4b06a, rgba(130, 210, 202, 0.85));
+}
+
+.screen-sub {
+  max-width: 28em;
+  margin: 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.45;
+  color: rgba(244, 239, 230, 0.66);
+}
+
+.screen-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(186, 228, 222, 0.78);
+}
+
+.screen-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f0d2a8;
+}
+
+.screen-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e45b45;
+  box-shadow: 0 0 8px rgba(228, 91, 69, 0.8);
+  animation: liveDot 2.8s ease-in-out infinite;
+}
+
+.screen-ch {
+  color: rgba(244, 239, 230, 0.42);
+}
+
+.screen-feed {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 10px;
+  overflow: hidden;
+  background: #07090b;
+}
+
+.screen-feed img,
+.screen-feed .hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.62) contrast(1.12) sepia(0.28) hue-rotate(338deg);
+}
+
+.screen-feed .hero-video {
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.screen-feed .hero-video.is-ready {
+  opacity: 1;
+}
+
+.screen-note {
+  padding: 8px 12px 11px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 230, 0.46);
+}
+
+.screen-data {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 2.4vh, 28px);
+  padding: 8px 16px 18px;
+}
+
+.screen-data .hero-metric {
+  border-left: 0;
+  padding-left: 0;
+  gap: 4px;
+}
+
+.screen-data .metric-val {
+  color: #f0d3ad;
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+
+.screen-data .hero-metric:first-child .metric-val {
+  color: #f0d3ad;
+}
+
+.screen-data .metric-lbl {
+  color: rgba(176, 214, 210, 0.62);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.screen-scan,
+.screen-beam,
+.screen-glass,
+.screen-distress {
+  position: absolute;
+  inset: 9px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.screen-scan {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0px,
+    rgba(0, 0, 0, 0.45) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.85;
+}
+
+.screen-beam {
+  inset: 9px 9px auto;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, rgba(170, 230, 222, 0.07), transparent);
+  animation: screenBeam 12s linear infinite;
+}
+
+.screen-side .screen-beam {
+  animation-duration: 15s;
+  animation-delay: -5s;
+}
+
+.screen-glass {
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 16%,
+    transparent 34%
+  );
+}
+
+.screen-distress {
+  background:
+    linear-gradient(188deg, transparent 0 22%, rgba(255, 255, 255, 0.045) 22.15%, transparent 22.4%),
+    linear-gradient(96deg, transparent 0 71%, rgba(0, 0, 0, 0.28) 71.15%, transparent 71.5%);
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+.screen-reflect {
+  height: 58px;
+  margin-top: 8px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.7;
+  mask-image: linear-gradient(#000 0%, transparent 85%);
+  -webkit-mask-image: linear-gradient(#000 0%, transparent 85%);
+}
+
+.screen-reflect span {
+  display: block;
+  padding: 0 clamp(20px, 3vw, 46px);
+  font-family: var(--display);
+  font-size: clamp(72px, 8.6vw, 128px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(232, 196, 150, 0.72);
+  transform: translateY(0.9em) scaleY(-1);
+  transform-origin: center top;
+  filter: blur(0.4px);
+}
+
+.hero-deck {
+  position: relative;
+  z-index: 2;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hero .btn-primary,
+.hero .btn-outline {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.28);
+  padding: 6px 0 7px;
+  color: rgba(244, 239, 230, 0.82);
+  letter-spacing: 0.18em;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero .btn-primary {
+  border-bottom-color: rgba(228, 176, 106, 0.85);
+  color: #f3d7b0;
+}
+
+.hero .btn-primary:hover,
+.hero .btn-outline:hover {
+  transform: none;
+  background: transparent;
+  color: #fff8ee;
+  border-bottom-color: #f3d7b0;
+}
+
+@keyframes screenBeam {
+  0% { transform: translateY(-30%); }
+  100% { transform: translateY(520%); }
+}
+
+@keyframes liveDot {
+  0%, 70%, 100% { opacity: 1; }
+  82% { opacity: 0.35; }
+}
+
+@keyframes phosphor {
+  0%, 91%, 100% { opacity: 1; }
+  93% { opacity: 0.84; }
+  95% { opacity: 1; }
+}
+
+/* Scroll-scrubbed assembly. Height is the timeline; the viewport sticks. */
+.explode-seq {
+  --explode: 0;
+  --hold: 0;
+  position: relative;
+  height: 380vh;
+  background: #07090c;
+  border-bottom: 1px solid var(--line);
+}
+
+.explode-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #07090c;
+}
+
+#explodeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.explode-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 58% 52% at 54% 46%, transparent 0%, rgba(7, 9, 12, 0.08) 48%, rgba(7, 9, 12, 0.78) 100%);
+}
+
+.explode-copy {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 4.5vw, 72px);
+  bottom: clamp(28px, 7vh, 80px);
+  max-width: min(26rem, 42vw);
+  pointer-events: none;
+}
+
+.explode-index {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(140, 214, 206, 0.8);
+}
+
+.explode-kicker {
+  margin: 8px 0 0;
+  font-family: var(--display);
+  font-size: clamp(48px, 6vw, 92px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: #f4efe6;
+}
+
+.explode-rule {
+  display: block;
+  width: calc(28px + var(--explode) * 96px);
+  height: 1px;
+  margin: 18px 0 16px;
+  background: rgba(140, 214, 206, 0.75);
+}
+
+.explode-caption {
+  max-width: 22em;
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.45;
+  color: rgba(244, 239, 230, 0.78);
+  opacity: calc(0.45 + var(--explode) * 0.55);
+}
+
+.explode-hold {
+  max-width: 24em;
+  margin-top: 12px;
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.45;
+  color: rgba(232, 196, 140, 0.92);
+  opacity: var(--hold);
+  transform: translateY(calc((1 - var(--hold)) * 10px));
 }
 
 /* ==========================================================================
@@ -3134,15 +3587,110 @@ code {
   }
 }
 
+@media (max-width: 980px) {
+  .hero {
+    justify-content: flex-start;
+    overflow: visible;
+    padding: 104px 16px 36px;
+  }
+
+  .billboard {
+    grid-template-columns: 1fr;
+    perspective: none;
+    gap: 14px;
+  }
+
+  .screen-main,
+  .screen-left,
+  .screen-right {
+    transform: none;
+    height: auto;
+  }
+
+  .screen-main .screen-bezel {
+    height: auto;
+  }
+
+  .screen-main { order: 1; }
+  .screen-left { order: 2; }
+  .screen-right { order: 3; }
+
+  .screen-face {
+    position: relative;
+    inset: auto;
+    margin: 9px;
+  }
+
+  .screen-face-main {
+    min-height: 280px;
+  }
+
+  .screen-feed {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 9;
+    min-height: 160px;
+  }
+
+  .screen-data.hero-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 18px;
+  }
+
+  .screen-kicker {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .screen-title,
+  .screen-reflect span {
+    font-size: clamp(64px, 18vw, 104px);
+  }
+
+  .explode-seq {
+    height: 280vh;
+  }
+
+  .explode-copy {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    padding: 64px 20px 28px;
+    background: linear-gradient(to top, rgba(7, 9, 12, 0.92) 0%, rgba(7, 9, 12, 0.55) 62%, transparent 100%);
+  }
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  /* No motion preferred: keep the still hero image, drop the video layer. */
-  .hero-media .hero-video {
+  /* Still frame of the bench feed stays on the side screen; the video does not play. */
+  .screen-feed .hero-video {
     display: none !important;
+  }
+
+  .screen-title {
+    animation: none;
+  }
+
+  .explode-seq {
+    height: auto;
+    --explode: 1;
+    --hold: 1;
+  }
+
+  .explode-sticky {
+    position: relative;
+    height: min(88svh, 860px);
+  }
+
+  .explode-caption,
+  .explode-hold {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .reveal {
