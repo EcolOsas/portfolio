@@ -49,4 +49,4 @@ Then open `http://127.0.0.1:4318`.
 - **FRC Team 6998 (Unipards)**: Real field photos, NNKIEH workshop photo, Gen 4 "Star Leopard", shooter CAD drawing, and 2020 regional trophies.
 - **Livox LiDAR & Golf**: Real lab Livox 3D LiDAR top-down scan (`0.45–0.75 m` height colormap) and real golf practice photo.
 - **Neurostim Headband v2**: Explicitly labeled as a **Hardware CAD & Architecture Concept** (32 watertight SolidWorks 2024 manifold parts, ~215 g; acoustic simulation and PCB not yet fabricated).
-- **Privacy**: GitHub (`https://github.com/EcolOsas`) is live; Email and LinkedIn links are placeholders. Zero personal PII is stored in this repository.
+- **Contact & Privacy**: GitHub (`https://github.com/EcolOsas`) and Email (`ecolvntw@gmail.com`) are live. No LinkedIn link is published (no profile supplied). Social sharing tags (`og:*` / `twitter:*` / `canonical`) point at the hosted share URL. Zero personal PII beyond the public contact address is stored in this repository.
