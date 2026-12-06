@@ -15,6 +15,8 @@ import {
   mulMat3Vec3,
 } from './engine3d.js';
 import { t } from './i18n.js';
+import { createRenderGate } from './render-loop.js';
+import { createJointChart } from './joint-chart.js';
 
 const DEG = Math.PI / 180;
 const LEG_ORDER = ['FL', 'FR', 'RL', 'RR'];
@@ -514,6 +516,11 @@ export async function initRk60Workbench() {
   const timeEl = document.getElementById('rk60Time');
   const interlockEl = document.getElementById('rk60Interlock');
   const telemetryEl = document.getElementById('rk60Telemetry');
+  const jointChart = createJointChart(
+    document.getElementById('rk60JointChart'),
+    document.getElementById('rk60JointLegend')
+  );
+  if (jointChart) jointChart.setMode(gait.modes[activeCmd]);
   const magPills = {};
   document.querySelectorAll('.mag-pill[data-leg]').forEach((el) => {
     magPills[el.dataset.leg] = el;
@@ -588,6 +595,7 @@ export async function initRk60Workbench() {
     playTime = 0;
     cmdBtns.forEach((b) => b.classList.toggle('active', b.dataset.cmd === cmd));
     if (scrubEl) scrubEl.value = '0';
+    if (jointChart) jointChart.setMode(gait.modes[cmd]);
     needsRender = true;
   };
 
@@ -683,23 +691,31 @@ export async function initRk60Workbench() {
     btn.addEventListener('click', () => applyCamPreset(btn.dataset.cam));
   });
 
-  // Pause automatically when scrolled offscreen to save CPU
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        isVisible = entry.isIntersecting;
-      }
+  // Stop the animation loop entirely when offscreen or when the tab is hidden.
+  // Reduced-motion users get a static frame with manual scrubbing still available.
+  const renderGate = createRenderGate({
+    target: canvas.parentElement || canvas,
+    onVisibility: (visible) => {
+      isVisible = visible;
     },
-    { threshold: 0.05 }
-  );
-  io.observe(canvas.parentElement || canvas);
+    onWake: () => {
+      needsRender = true;
+    },
+    fpsCap: window.innerWidth < 768 ? 30 : 0,
+  });
+  if (renderGate.isStatic()) {
+    isPlaying = false;
+    userPaused = true;
+    updatePlayBtnUI(); // keep the button label in sync with the static state
+  }
 
-  // Resize cleanly whenever workbench tab changes
+  // Resize cleanly whenever workbench tab changes, then let the gate decide
+  // whether the loop should run (do not force isVisible by hand).
   window.addEventListener('workbench:tabchange', () => {
     requestAnimationFrame(() => {
-      const rect = (canvas.parentElement || canvas).getBoundingClientRect();
-      isVisible = rect.width > 10 && rect.height > 10;
+      renderGate.wake();
       scene.resize();
+      if (jointChart) jointChart.resize();
       needsRender = true;
       renderFrame(0);
     });
@@ -1042,6 +1058,9 @@ export async function initRk60Workbench() {
         if (row.q2) row.q2.textContent = fmtDeg(leg.q2);
       }
     }
+
+    // Keep the joint-angle trace on the exact same frame as the 3D pose.
+    if (jointChart) jointChart.render(playTime, frame, { wallFactor });
   }
 
   // Refresh dynamic HUD strings immediately on EN/ZH language toggle
@@ -1054,7 +1073,8 @@ export async function initRk60Workbench() {
     renderFrame(0);
   });
 
-  // Main animation loop (CPU-conscious: idles when scrolled out of view)
+  // Main animation loop: the gate cancels rAF completely when offscreen or
+  // backgrounded, so no frames are spent on a canvas nobody can see.
   let lastTs = performance.now();
   function tick(ts) {
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
@@ -1063,8 +1083,8 @@ export async function initRk60Workbench() {
       renderFrame(dt);
       needsRender = false;
     }
-    requestAnimationFrame(tick);
+    renderGate.schedule(tick);
   }
   renderFrame(0);
-  requestAnimationFrame(tick);
+  renderGate.start(tick);
 }

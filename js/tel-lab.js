@@ -10,6 +10,7 @@ import {
   mulMat3Vec3,
 } from './engine3d.js';
 import { t, getLang } from './i18n.js';
+import { createRenderGate } from './render-loop.js';
 
 const PART_I18N = {
   frisbee_feeder: { title: 'tel.pFeeder', role: 'tel.pFeederRole' },
@@ -178,13 +179,16 @@ async function initCadInspector() {
 
   updateMetaUI();
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) isVisible = e.isIntersecting;
+  const renderGate = createRenderGate({
+    target: canvas.parentElement || canvas,
+    onVisibility: (visible) => {
+      isVisible = visible;
     },
-    { threshold: 0.05 }
-  );
-  io.observe(canvas.parentElement || canvas);
+    onWake: () => {
+      needsRender = true;
+    },
+    fpsCap: window.innerWidth < 768 ? 30 : 0,
+  });
 
   function renderFrame(dt) {
     const entry = meshCache[activePartKey];
@@ -270,15 +274,14 @@ async function initCadInspector() {
       renderFrame(dt);
       needsRender = false;
     }
-    requestAnimationFrame(tick);
+    renderGate.schedule(tick);
   }
   renderFrame(0);
-  requestAnimationFrame(tick);
+  renderGate.start(tick);
 
   return {
     wake() {
-      const rect = (canvas.parentElement || canvas).getBoundingClientRect();
-      isVisible = rect.width > 10 && rect.height > 10;
+      renderGate.wake();
       scene.resize();
       needsRender = true;
       renderFrame(0);
@@ -537,13 +540,13 @@ function initPidTurretSandbox() {
   });
   ro.observe(canvas.parentElement || canvas);
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) isVisible = e.isIntersecting;
+  const renderGate = createRenderGate({
+    target: canvas.parentElement || canvas,
+    onVisibility: (visible) => {
+      isVisible = visible;
     },
-    { threshold: 0.05 }
-  );
-  io.observe(canvas.parentElement || canvas);
+    fpsCap: window.innerWidth < 768 ? 30 : 0,
+  });
 
   // Pointer / touch horizontal drag inside top camera viewport to reposition target smoothly
   canvas.style.cursor = 'crosshair';
@@ -1095,15 +1098,14 @@ function initPidTurretSandbox() {
       for (let s = 0; s < subSteps; s++) stepPhysics(subDt);
       draw();
     }
-    requestAnimationFrame(tick);
+    renderGate.schedule(tick);
   }
   draw();
-  requestAnimationFrame(tick);
+  renderGate.start(tick);
 
   return {
     wake() {
-      const rect = (canvas.parentElement || canvas).getBoundingClientRect();
-      isVisible = rect.width > 10 && rect.height > 10;
+      renderGate.wake();
       resize();
       draw();
     },
