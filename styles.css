@@ -3801,3 +3801,32 @@ body.arcade-visible .fx-vig{opacity:.22}
 body.arcade-visible .fx-scan{opacity:.08}
 body.arcade-visible .br-hud-corner{opacity:.45}
 
+/* Compact games: a cockpit panel and a dot-revealed putting card. */
+.arcade-card{width:min(100%,540px);margin:18px auto 26px;border-color:#49555f;background:#10131d}
+.arcade-card>header,.arcade-card>footer{padding:9px 13px;gap:7px 12px}
+.arcade-card>header{background:linear-gradient(110deg,#242336,#17282d);border-bottom:1px solid #49595c}
+.arcade-card h3{font-size:clamp(20px,3vw,26px)}
+.arcade-card .arcade-score,.arcade-card header strong,.arcade-card .power-group,.arcade-card output{font-size:11px}
+.arcade-card .arcade-score b{font-size:15px;color:#9be1ce}
+.arcade-card footer p{font-size:12px;color:#d0cbc7}
+.arcade-card .arcade-actions,.arcade-card .putt-controls{gap:6px}
+.arcade-card button{font-size:12px;min-height:34px;min-width:32px;padding:4px 9px;border-color:#49616b;background:#20303b}
+.arcade-card button.arcade-primary{background:#ffb376;border-color:#ffb376}
+#ringCanvas{touch-action:none;cursor:grab}
+#ringCanvas:active{cursor:grabbing}
+#putting-green{width:min(100%,344px);margin:12px 0 22px}
+#putting-green[hidden]{display:none}
+#putting-green .power-group{width:auto;flex:1}
+#putting-green .putt-controls{width:100%;gap:14px}
+#putting-green .power-track{height:9px}
+button.golf-period{position:relative;vertical-align:baseline;display:inline-block;min-width:28px;min-height:32px;font:inherit;line-height:.5;background:none;border:0;color:var(--ember);padding:0;cursor:pointer;text-shadow:0 0 14px #ff783b66}
+button.golf-period:hover,button.golf-period:focus-visible,button.golf-period[aria-expanded=true]{color:#ffcb83;text-shadow:0 0 14px #ff783ba8}
+button.golf-period:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+@media(pointer:coarse){.arcade-card button{min-height:40px}.arcade-card .aim-pad button{min-width:36px}button.golf-period{min-width:40px}}
+
+#life{scroll-margin-top:90px}
+button.golf-period{width:.43em;height:.52em;min-width:32px}
+button.golf-period>span[aria-hidden]{font-size:0}
+button.golf-period:after{content:"";position:absolute;bottom:.035em;left:.095em;width:.165em;height:.165em;min-width:9px;min-height:9px;background:#ff853e;border-radius:50%;box-shadow:0 0 10px #ff793e9e}
+button.golf-period[aria-expanded=true]:after{background:#ffd19b}
+

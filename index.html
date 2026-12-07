@@ -675,7 +675,7 @@
       <article class="arcade-card" id="ring-court" aria-labelledby="courtTitle">
         <header><h3 id="courtTitle" data-i18n="game.court">Nine-ring court</h3><div class="arcade-score"><span data-i18n="game.stock">Rings left</span> <b id="ringStock">9</b> <span data-i18n="game.score">Hoops hit</span> <b id="ringScore">0</b></div></header>
         <canvas id="ringCanvas" tabindex="0" aria-labelledby="courtTitle" aria-describedby="ringHelp"></canvas>
-        <footer><p id="ringHelp" data-i18n="game.instructions">Aim with the arrows or tap the court. Launch nine rings and catch the late left hook.</p>
+        <footer><p id="ringHelp" data-i18n="game.instructions">Drag or use the arrows to turn. Rings hook left.</p>
           <div class="arcade-actions"><div class="aim-pad"><button type="button" data-dir="left" aria-labelledby="dir-left"><span aria-hidden="true">←</span><span class="sr-chapter" id="dir-left" data-i18n="game.left">Aim left</span></button><button type="button" data-dir="up" aria-labelledby="dir-up"><span aria-hidden="true">↑</span><span class="sr-chapter" id="dir-up" data-i18n="game.up">Aim up</span></button><button type="button" data-dir="down" aria-labelledby="dir-down"><span aria-hidden="true">↓</span><span class="sr-chapter" id="dir-down" data-i18n="game.down">Aim down</span></button><button type="button" data-dir="right" aria-labelledby="dir-right"><span aria-hidden="true">→</span><span class="sr-chapter" id="dir-right" data-i18n="game.right">Aim right</span></button></div>
           <button class="arcade-primary" id="fireFrisbeeBtn" type="button" data-i18n="game.fire">Launch ring</button><button id="ringReset" type="button" data-i18n="game.reload">New rack</button></div></footer>
       </article>
@@ -960,14 +960,14 @@
       <div id="life" class="beyond-band" data-dot="PLAY" data-section-key="sec.life">
         <div class="chapter-bar">
           <p class="chapter-kicker" data-i18n="life.kicker">/05 · STACK &amp; BEYOND</p>
-          <h2 class="chapter-mega"><span data-i18n="life.title">TOOLS &amp; SIDE QUESTS</span><span class="golf-period">.</span></h2>
+          <h2 class="chapter-mega"><span data-i18n="life.title">TOOLS &amp; SIDE QUESTS</span><button type="button" id="puttToggle" class="golf-period" aria-controls="putting-green" aria-expanded="false"><span aria-hidden="true">.</span><span class="sr-chapter" data-i18n="golf.try">Try a putt</span></button></h2>
           <p class="chapter-one-liner" data-i18n="life.aboutLine">23 · Fudan CS M.S. (ex-NCU ME) · Fast iteration, candid peer pushback, zero corporate fluff.</p>
         </div>
 
-        <article class="arcade-card" id="putting-green" aria-labelledby="puttTitle">
+        <article class="arcade-card" id="putting-green" hidden aria-labelledby="puttTitle">
           <header><h3 id="puttTitle" data-i18n="game.putt">Putt with me</h3><strong id="puttResult" role="status" data-i18n="game.ready">Ready to putt</strong></header>
           <canvas id="golfCanvas" role="img" aria-labelledby="puttTitle"></canvas>
-          <footer><p data-i18n="game.golfTip">Hold the button or Space. Release when the meter reaches the gold band.</p><div class="putt-controls">
+          <footer><p data-i18n="game.golfTip">Hold, then release in the gold band.</p><div class="putt-controls">
             <button id="puttHold" class="arcade-primary" type="button" data-i18n="game.hold">Hold to putt</button><div class="power-group"><div><span data-i18n="game.power">Power</span> <output id="powerText">0%</output></div>
             <div class="power-track" aria-hidden="true"><i id="powerFill"></i><i class="power-zone"></i></div></div>
           </div></footer>

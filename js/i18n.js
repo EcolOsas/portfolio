@@ -6,7 +6,7 @@ const STORAGE_KEY = 'portfolio_lang';
 const DICT = {
   en: {
     'game.court': "Nine-ring court",
-    'game.instructions': "Aim with the arrows or tap the court. Launch nine rings and catch the late left hook.",
+    'game.instructions': "Drag or use the arrows to turn. Rings hook left.",
     'game.fire': "Launch ring",
     'game.reload': "New rack",
     'game.stock': "Rings left",
@@ -14,7 +14,7 @@ const DICT = {
     'game.open': "Play nine rings ↓",
     'game.putt': "Putt with me",
     'game.hold': "Hold to putt",
-    'game.golfTip': "Hold the button or Space. Release when the meter reaches the gold band.",
+    'game.golfTip': "Hold, then release in the gold band.",
     'game.power': "Power",
     'game.sunk': "In the cup!",
     'game.short': "Short. Try a little more power.",
@@ -331,7 +331,7 @@ const DICT = {
   zh: {
     'sec.life': '/05 支線任務',
     'game.court': "九環挑戰",
-    'game.instructions': "用方向鍵或點選場地瞄準。投出九個飛環，掌握末段左彎。",
+    'game.instructions': "拖曳或用方向鍵轉動視角，飛環末段會左彎。",
     'game.fire': "投出飛環",
     'game.reload': "補滿九環",
     'game.stock': "剩餘飛環",
@@ -339,7 +339,7 @@ const DICT = {
     'game.open': "玩九環挑戰 ↓",
     'game.putt': "一起推桿",
     'game.hold': "按住蓄力",
-    'game.golfTip': "按住按鈕或空白鍵蓄力，在金色區段放開。",
+    'game.golfTip': "按住蓄力，在金色區段放開。",
     'game.power': "力道",
     'game.sunk': "進洞了！",
     'game.short': "差一點，加大力道再試。",
