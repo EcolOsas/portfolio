@@ -3,6 +3,13 @@ import { t } from './i18n.js';
 const W = 800, H = 360;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
+// Dimple layout for the white golf ball, relative to its centre (radius 9).
+const GOLF_DIMPLES = [
+  [-5, -3], [-1, -6], [3, -5], [6, -2],
+  [-6, 1], [-2, 0], [2, 1], [6, 2],
+  [-4, 5], [0, 4], [4, 5],
+];
+
 function ellipse(ctx, x, y, rx, ry, color) {
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
@@ -311,9 +318,22 @@ function initPutting() {
     }
     course(ctx);golfer(ctx,swing);
     if(mode!=='done'||!sunk){
-      ellipse(ctx,ballX+2,260,6,2,'rgba(35,59,40,.3)');
-      ellipse(ctx,ballX,256,5,5,'#fff9de');
-      ellipse(ctx,ballX-1,254,1.5,1.5,'#fff');
+      const ballY=251, r=9;
+      // Ground shadow
+      ellipse(ctx,ballX+2,260,10,3,'rgba(35,59,40,.34)');
+      // White ball with soft spherical shading
+      const shade=ctx.createRadialGradient(ballX-3,ballY-3,1,ballX,ballY,r+1);
+      shade.addColorStop(0,'#ffffff');
+      shade.addColorStop(.6,'#f4f7f5');
+      shade.addColorStop(1,'#bcc9c6');
+      ellipse(ctx,ballX,ballY,r,r,shade);
+      // Dimples turn with the roll (ball circumference ≈ 2πr)
+      const spin=(ballX-218)/r, cs=Math.cos(spin), sn=Math.sin(spin);
+      for(const [dx,dy] of GOLF_DIMPLES){
+        ellipse(ctx,ballX+dx*cs-dy*sn,ballY+dx*sn+dy*cs,1.15,1.15,'rgba(112,130,126,.34)');
+      }
+      // Specular highlight
+      ellipse(ctx,ballX-3,ballY-3.5,2.2,1.6,'rgba(255,255,255,.92)');
     }
     return mode==='charge'||mode==='roll';
   });

@@ -3819,14 +3819,14 @@ body.arcade-visible .br-hud-corner{opacity:.45}
 #putting-green .power-group{width:auto;flex:1}
 #putting-green .putt-controls{width:100%;gap:14px}
 #putting-green .power-track{height:9px}
-button.golf-period{position:relative;vertical-align:baseline;display:inline-block;min-width:28px;min-height:32px;font:inherit;line-height:.5;background:none;border:0;color:var(--ember);padding:0;cursor:pointer;text-shadow:0 0 14px #ff783b66}
-button.golf-period:hover,button.golf-period:focus-visible,button.golf-period[aria-expanded=true]{color:#ffcb83;text-shadow:0 0 14px #ff783ba8}
+button.golf-period{position:relative;vertical-align:baseline;display:inline-block;min-width:28px;min-height:32px;font:inherit;line-height:.5;background:none;border:0;color:var(--ember);padding:0;cursor:pointer;text-shadow:0 0 14px rgba(255,255,255,.22)}
+button.golf-period:hover,button.golf-period:focus-visible,button.golf-period[aria-expanded=true]{color:#ffcb83;text-shadow:0 0 14px rgba(255,255,255,.42)}
 button.golf-period:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
 @media(pointer:coarse){.arcade-card button{min-height:40px}.arcade-card .aim-pad button{min-width:36px}button.golf-period{min-width:40px}}
 
 #life{scroll-margin-top:90px}
 button.golf-period{width:.43em;height:.52em;min-width:32px}
 button.golf-period>span[aria-hidden]{font-size:0}
-button.golf-period:after{content:"";position:absolute;bottom:.035em;left:.095em;width:.165em;height:.165em;min-width:9px;min-height:9px;background:#ff853e;border-radius:50%;box-shadow:0 0 10px #ff793e9e}
-button.golf-period[aria-expanded=true]:after{background:#ffd19b}
+button.golf-period:after{content:"";position:absolute;bottom:.035em;left:.055em;width:.165em;height:.165em;min-width:14px;min-height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:radial-gradient(circle at 33% 27%,rgba(255,255,255,.98) 0 20%,transparent 24%),radial-gradient(circle,rgba(105,122,118,.34) 0 .8px,transparent 1.3px) 0 0 / 3.6px 3.6px,radial-gradient(circle at 36% 30%,#ffffff 0%,#f1f5f3 52%,#b7c4c1 100%);box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 9px rgba(255,255,255,.3)}
+button.golf-period:hover:after,button.golf-period:focus-visible:after,button.golf-period[aria-expanded=true]:after{box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 14px rgba(255,255,255,.65)}
 
