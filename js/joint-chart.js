@@ -19,7 +19,7 @@ const LEG_COLORS = {
 const JOINT_ALPHA = [1, 0.62, 0.34];
 const PAD = { top: 12, right: 8, bottom: 16, left: 30 };
 
-export function createJointChart(canvas, legendEl) {
+export function createJointChart(canvas, legendEl, onResize) {
   if (!canvas) return null;
 
   const ctx = canvas.getContext('2d');
@@ -51,8 +51,9 @@ export function createJointChart(canvas, legendEl) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(120, Math.round(rect.width || 260));
     const h = Math.max(90, Math.round(rect.height || 118));
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (w === cssW && h === cssH) return;
+    const nextDpr = Math.min(2, window.devicePixelRatio || 1);
+    if (w === cssW && h === cssH && dpr === nextDpr) return;
+    dpr = nextDpr;
     cssW = w;
     cssH = h;
     canvas.width = Math.round(w * dpr);
@@ -60,6 +61,7 @@ export function createJointChart(canvas, legendEl) {
     offscreen.width = canvas.width;
     offscreen.height = canvas.height;
     dirty = true;
+    onResize?.();
   }
 
   function computeBounds(frames) {
@@ -186,7 +188,7 @@ export function createJointChart(canvas, legendEl) {
       ctx.fillStyle = 'rgba(224,155,67,0.9)';
       ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('90° WALL', Math.min(x + 5, cssW - 62), PAD.top + 9);
+      ctx.fillText(t('rk60.chartWall', '90° WALL'), Math.min(x + 5, cssW - 62), PAD.top + 9);
     }
   }
 

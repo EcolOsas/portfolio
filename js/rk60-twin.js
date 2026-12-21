@@ -181,31 +181,49 @@ function ensureBenchmarkStyles() {
   document.head.appendChild(style);
 }
 
+const unavailable = () => t('rk60.unavailable', 'Unavailable');
+const rowsOf = (value) => Array.isArray(value) ? value.filter(Boolean) : [];
+const metric = (value, digits = 0, unit = '') =>
+  Number.isFinite(value) ? value.toFixed(digits) + unit : unavailable();
+const scientific = (value) => Number.isFinite(value) ? value.toExponential(2) : unavailable();
+const missingRow = (label) => `<div class="rk60-bar-item">${label ? label + ' · ' : ''}${unavailable()}</div>`;
+
 function renderVepmBenchmarks(container, vepm) {
-  if (!container || !vepm) return;
+  if (!container) return;
+  if (!vepm) {
+    container.textContent = unavailable();
+    return;
+  }
   const sc = vepm.solver_checks || {};
-  const e4Cases = (vepm.e4_stepping || []).filter((c) =>
+  const e4Cases = rowsOf(vepm.e4_stepping).filter((c) =>
     ['side_reach_mid', 'side_reach_far', 'holdout_diag_1', 'holdout_diag_2'].includes(c.case)
   );
   const maxLambda = 0.85;
-  const e3List = vepm.e3_tool || [];
+  const e3List = rowsOf(vepm.e3_tool);
   const maxErrMm = 70;
+  const errorRange = (field) => {
+    const values = e3List.map((row) => row[field]);
+    if (!values.length || !values.every(Number.isFinite)) return unavailable();
+    return `${Math.min(...values).toFixed(2)}–${Math.max(...values).toFixed(2)} mm`;
+  };
 
   const e4Html = e4Cases
     .map((c) => {
-      const shiftX = c.vepm_shift_mm ? Math.round(c.vepm_shift_mm[0]) : 0;
+      if (typeof c.direct_feasible !== 'boolean' || !Number.isFinite(c.vepm_lambda) ||
+          (c.direct_feasible && !Number.isFinite(c.direct_lambda))) return missingRow(c.label);
+      const shiftX = metric(c.vepm_shift_mm?.[0], 0, ' mm');
       const directW = c.direct_feasible ? Math.min(100, (c.direct_lambda / maxLambda) * 100) : 100;
       const vepmW = Math.min(100, (c.vepm_lambda / maxLambda) * 100);
       return `
         <div class="rk60-bar-item">
           <div class="rk60-bar-row-top">
-            <span class="rk60-bar-name">${c.label}</span>
-            <span class="rk60-bar-meta">${shiftX} mm ${t('rk60.vepmShift', 'shift')} · +${c.vepm_extra_time_s.toFixed(2)}s</span>
+            <span class="rk60-bar-name">${c.label || unavailable()}</span>
+            <span class="rk60-bar-meta">${shiftX} ${t('rk60.vepmShift', 'shift')} · ${metric(c.vepm_extra_time_s, 2, 's')}</span>
           </div>
           <div class="rk60-bar-pair">
             <div class="rk60-bar-track">
               <div class="rk60-bar-fill ${c.direct_feasible ? 'direct' : 'infeasible'}" style="width:${directW.toFixed(1)}%"></div>
-              <span class="rk60-bar-lbl ${c.direct_feasible ? '' : 'dark'}">${t('rk60.vepmDirect', 'Direct')}: ${c.direct_feasible ? c.direct_lambda.toFixed(3) : t('rk60.vepmInfeasible', '0.00 INFEASIBLE')}</span>
+              <span class="rk60-bar-lbl ${c.direct_feasible ? '' : 'dark'}">${t('rk60.vepmDirect', 'Direct')}: ${c.direct_feasible ? c.direct_lambda.toFixed(3) : t('rk60.vepmInfeasible', 'Infeasible')}</span>
             </div>
             <div class="rk60-bar-track">
               <div class="rk60-bar-fill vepm" style="width:${vepmW.toFixed(1)}%"></div>
@@ -219,12 +237,16 @@ function renderVepmBenchmarks(container, vepm) {
 
   const e3Html = e3List
     .map((item) => {
+      if (![item.nominal_pos_err_mm, item.vepm_pos_err_mm,
+            item.nominal_ang_err_deg, item.vepm_ang_err_deg].every(Number.isFinite)) {
+        return missingRow(item.target);
+      }
       const nomW = Math.min(100, (item.nominal_pos_err_mm / maxErrMm) * 100);
       const vepmW = Math.max(4, Math.min(100, (item.vepm_pos_err_mm / maxErrMm) * 100));
       return `
         <div class="rk60-bar-item">
           <div class="rk60-bar-row-top">
-            <span class="rk60-bar-name">${item.target}</span>
+            <span class="rk60-bar-name">${item.target || unavailable()}</span>
             <span class="rk60-bar-meta">${item.nominal_ang_err_deg.toFixed(1)}° → ${item.vepm_ang_err_deg.toFixed(2)}°</span>
           </div>
           <div class="rk60-bar-pair">
@@ -245,10 +267,10 @@ function renderVepmBenchmarks(container, vepm) {
   container.innerHTML = `
     <div class="rk60-b-wrap">
       <div class="rk60-b-chips">
-        <span class="rk60-b-chip">Jacobian FD: <strong>${(sc.max_jacobian_fd_error ?? 1.01e-10).toExponential(2)}</strong></span>
-        <span class="rk60-b-chip">${t('rk60.vepmDuality', 'Duality')}: <strong>${(sc.max_duality_error ?? 0).toFixed(1)}</strong></span>
-        <span class="rk60-b-chip">${t('rk60.vepmStiffness', 'Stiffness Res')}: <strong>${(sc.max_stiffness_residual ?? 3.8e-15).toExponential(2)}</strong></span>
-        <span class="rk60-b-chip gold"><strong>${sc.num_nullspace_cases ?? 24}</strong> ${t('rk60.vepmNullspace', 'Nullspace QPs')}</span>
+        <span class="rk60-b-chip">Jacobian FD: <strong>${scientific(sc.max_jacobian_fd_error)}</strong></span>
+        <span class="rk60-b-chip">${t('rk60.vepmDuality', 'Duality')}: <strong>${metric(sc.max_duality_error, 1)}</strong></span>
+        <span class="rk60-b-chip">${t('rk60.vepmStiffness', 'Stiffness Res')}: <strong>${scientific(sc.max_stiffness_residual)}</strong></span>
+        <span class="rk60-b-chip gold"><strong>${metric(sc.num_nullspace_cases)}</strong> ${t('rk60.vepmNullspace', 'Nullspace QPs')}</span>
       </div>
       <div class="rk60-b-grid2">
         <div class="rk60-b-card">
@@ -256,14 +278,14 @@ function renderVepmBenchmarks(container, vepm) {
             <span class="rk60-b-card-title">${t('rk60.vepmE4Title', 'E4 · Locked-Arm Step Recovery (Margin λ*)')}</span>
             <span class="rk60-b-card-sub">${t('rk60.vepmE4Sub', 'Direct vs VEPM Shift')}</span>
           </div>
-          <div class="rk60-bar-list">${e4Html}</div>
+          <div class="rk60-bar-list">${e4Html || unavailable()}</div>
         </div>
         <div class="rk60-b-card">
           <div class="rk60-b-card-head">
             <span class="rk60-b-card-title">${t('rk60.vepmE3Title', 'E3 · Wall Tool Positioning Error (T1–T4)')}</span>
-            <span class="rk60-b-card-sub">44.65–63.44 → 1.03–4.09 mm</span>
+            <span class="rk60-b-card-sub">${errorRange('nominal_pos_err_mm')} → ${errorRange('vepm_pos_err_mm')}</span>
           </div>
-          <div class="rk60-bar-list">${e3Html}</div>
+          <div class="rk60-bar-list">${e3Html || unavailable()}</div>
         </div>
       </div>
     </div>
@@ -271,20 +293,28 @@ function renderVepmBenchmarks(container, vepm) {
 }
 
 function renderHw1Benchmarks(container, hw1) {
-  if (!container || !hw1) return;
-  const ctrls = hw1.controllers || [];
+  if (!container) return;
+  if (!hw1) {
+    container.textContent = unavailable();
+    return;
+  }
+  const ctrls = rowsOf(hw1.controllers);
   const hw = hw1.hardware_readback || {};
+  const hardwareSummary = [hw.total_motors, hw.supply_v].every(Number.isFinite)
+    ? `${hw.total_motors} @ ${hw.supply_v.toFixed(1)} V`
+    : unavailable();
 
   const barGroup = (title, unit, getter, maxVal, fmt, clsPicker) => {
     const rows = ctrls
       .map((c) => {
         const val = getter(c);
+        if (!Number.isFinite(val)) return missingRow(c.name);
         const pct = val <= 0 ? 2 : Math.max(3, Math.min(100, (val / maxVal) * 100));
         const cls = clsPicker(c);
         return `
           <div class="rk60-bar-item">
             <div class="rk60-bar-row-top">
-              <span class="rk60-bar-name">${c.name}</span>
+              <span class="rk60-bar-name">${c.name || unavailable()}</span>
               <span class="rk60-bar-meta">${fmt(val)} ${unit}</span>
             </div>
             <div class="rk60-bar-track">
@@ -300,7 +330,7 @@ function renderHw1Benchmarks(container, hw1) {
           <span class="rk60-b-card-title">${title}</span>
           <span class="rk60-b-card-sub">${t('rk60.lowerBetter', 'Lower is better')}</span>
         </div>
-        <div class="rk60-bar-list">${rows}</div>
+        <div class="rk60-bar-list">${rows || unavailable()}</div>
       </div>
     `;
   };
@@ -317,20 +347,20 @@ function renderHw1Benchmarks(container, hw1) {
       </div>
       <div class="rk60-kpis">
         <div class="rk60-kpi">
-          <div class="rk60-kpi-val">${(hw1.sync_max_diff_deg ?? 0.0565).toFixed(4)}°</div>
+          <div class="rk60-kpi-val">${metric(hw1.sync_max_diff_deg, 4, '°')}</div>
           <div class="rk60-kpi-lbl">${t('rk60.hw1Sync', '4-Leg Sync Max Diff')}</div>
         </div>
         <div class="rk60-kpi">
-          <div class="rk60-kpi-val">${(hw1.fault_halt_ms ?? 40.0).toFixed(1)} ms</div>
+          <div class="rk60-kpi-val">${metric(hw1.fault_halt_ms, 1, ' ms')}</div>
           <div class="rk60-kpi-lbl">${t('rk60.hw1Halt', 'CAN Fault-Halt Latency')}</div>
         </div>
         <div class="rk60-kpi">
-          <div class="rk60-kpi-val gold">${(hw1.clamp_from_deg ?? 111.6).toFixed(1)}° → ${(hw1.clamp_to_deg ?? 89.0).toFixed(1)}°</div>
+          <div class="rk60-kpi-val gold">${metric(hw1.clamp_from_deg, 1, '°')} → ${metric(hw1.clamp_to_deg, 1, '°')}</div>
           <div class="rk60-kpi-lbl">${t('rk60.hw1Clamp', 'Hard-Stop Angle Clamp')}</div>
         </div>
         <div class="rk60-kpi">
-          <div class="rk60-kpi-val">${hw.total_motors ?? 12}/${hw.total_motors ?? 12} @ ${(hw.supply_v ?? 23.0).toFixed(1)} V</div>
-          <div class="rk60-kpi-lbl">${t('rk60.hw1Bus', 'WHJ60 Bus Online')} · ${hw.errors_count ?? 0} ${t('rk60.hw1Errors', 'Errors')}</div>
+          <div class="rk60-kpi-val">${hardwareSummary}</div>
+          <div class="rk60-kpi-lbl">${t('rk60.hw1Bus', 'WHJ60 motors')} · ${metric(hw.errors_count)} ${t('rk60.hw1Errors', 'Errors')}</div>
         </div>
       </div>
     </div>
@@ -338,29 +368,32 @@ function renderHw1Benchmarks(container, hw1) {
 }
 
 function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
-  if (!container || !hw2) return;
-  const levels = hw2.ood_levels_mm || [0, 5, 10, 15, 20];
-  const idx = Math.max(0, Math.min(levels.length - 1, levelIndex));
-  const noiseMm = levels[idx];
+  if (!container) return;
+  const noiseMm = hw2?.ood_levels_mm?.[levelIndex];
+  if (!Number.isFinite(noiseMm)) {
+    if (valueLabelEl) valueLabelEl.textContent = unavailable();
+    container.textContent = unavailable();
+    return;
+  }
   if (valueLabelEl) valueLabelEl.textContent = `${noiseMm} mm`;
 
   const policies = ['BC-MLP', 'DAgger', 'ACT-Lite'];
-  const nomMap = {};
-  (hw2.nominal || []).forEach((n) => {
-    nomMap[n.name] = n;
-  });
+  const nominal = rowsOf(hw2.nominal);
+  const inference = (name) => metric(nominal.find((p) => p.name === name)?.inference_ms, 2, ' ms');
+  // Match by perturbation so an omitted row cannot silently shift the remaining results.
+  const result = (name) => rowsOf(hw2.ood?.[name]).find((row) => row.noise_mm === noiseMm);
 
   const cardsHtml = policies
     .map((name) => {
-      const series = (hw2.ood && hw2.ood[name]) || [];
-      const row = series[idx] || series[0] || {};
-      const nom = nomMap[name] || {};
+      const row = result(name);
+      if (!row || ![row.success_pct, row.mean_err_mm, row.p95_err_mm, row.collision_pct].every(Number.isFinite)) {
+        return `<div class="rk60-ood-card">${missingRow(name)}</div>`;
+      }
       const isAct = name === 'ACT-Lite';
-      const succ = row.success_pct ?? 0;
-      const meanErr = row.mean_err_mm ?? 0;
-      const p95Err = row.p95_err_mm ?? 0;
-      const coll = row.collision_pct ?? 0;
-      const infMs = nom.inference_ms ?? 0.32;
+      const succ = row.success_pct;
+      const meanErr = row.mean_err_mm;
+      const p95Err = row.p95_err_mm;
+      const coll = row.collision_pct;
 
       const meanPct = Math.min(100, (meanErr / 14) * 100);
       const p95Pct = Math.min(100, (Math.min(p95Err, 60) / 60) * 100);
@@ -373,7 +406,7 @@ function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
         <div class="rk60-ood-card ${isAct ? 'best' : ''}">
           <div class="rk60-ood-name">
             <span>${name}</span>
-            ${isAct ? '<span class="rk60-ood-badge">' + t('rk60.hw2BadgeColl', '0.0% COLL') + ' · ' + infMs.toFixed(2) + ' ms</span>' : '<span class="rk60-b-card-sub">' + infMs.toFixed(2) + ' ms</span>'}
+              <span class="${isAct ? 'rk60-ood-badge' : 'rk60-b-card-sub'}">${inference(name)}</span>
           </div>
           <div class="rk60-ood-metric">
             <div class="rk60-ood-mrow"><span>${t('rk60.hw2Succ', 'Success Rate')}</span><strong>${succ.toFixed(1)}%</strong></div>
@@ -399,9 +432,9 @@ function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
   container.innerHTML = `
     <div class="rk60-b-wrap">
       <div class="rk60-b-chips">
-        <span class="rk60-b-chip">ACT-Lite OOD 0–20 mm: <strong>${t('rk60.hw2ZeroColl', '0.0% Collisions')}</strong></span>
-        <span class="rk60-b-chip">${t('rk60.hw2CpuInf', 'CPU Inference')}: <strong>0.32 ms</strong></span>
-        <span class="rk60-b-chip gold">${t('rk60.hw2Dataset', 'Dataset')}: <strong>${hw2.num_expert_demos ?? 180}</strong> ${t('rk60.hw2Demos', 'Demos')} · <strong>${hw2.num_test_episodes ?? 50}</strong> ${t('rk60.hw2TestEps', 'Test Eps')}</span>
+        <span class="rk60-b-chip">ACT-Lite · ${t('rk60.hw2Coll', 'Collision Rate')}: <strong>${metric(result('ACT-Lite')?.collision_pct, 1, '%')}</strong></span>
+        <span class="rk60-b-chip">${t('rk60.hw2CpuInf', 'CPU Inference')}: <strong>${inference('ACT-Lite')}</strong></span>
+        <span class="rk60-b-chip gold">${t('rk60.hw2Dataset', 'Dataset')}: <strong>${metric(hw2.num_expert_demos)}</strong> ${t('rk60.hw2Demos', 'Demos')} · <strong>${metric(hw2.num_test_episodes)}</strong> ${t('rk60.hw2TestEps', 'Test Eps')}</span>
         <span class="rk60-b-chip gold">${t('rk60.hw2Perturb', 'Perturbation')}: <strong>±${noiseMm} mm</strong></span>
       </div>
       <div class="rk60-ood-grid">${cardsHtml}</div>
@@ -409,71 +442,118 @@ function renderHw2Benchmarks(container, hw2, levelIndex, valueLabelEl) {
   `;
 }
 
+async function loadDataset(path) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (err) {
+    console.warn('[rk60-twin] Dataset unavailable:', path, err);
+    return null;
+  }
+}
+
 export async function initRk60Workbench() {
   ensureBenchmarkStyles();
+  await Promise.all([
+    loadDataset('./data/rk60-gait.json').then(initPlayback),
+    loadDataset('./data/rk60-benchmarks.json').then(initBenchmarks),
+  ]);
+}
 
-  // Fetch both JSON datasets in parallel
-  let gait = null;
-  let benchmarks = null;
-  try {
-    const [gaitRes, benchRes] = await Promise.all([
-      fetch('./data/rk60-gait.json'),
-      fetch('./data/rk60-benchmarks.json'),
-    ]);
-    if (gaitRes.ok) gait = await gaitRes.json();
-    if (benchRes.ok) benchmarks = await benchRes.json();
-  } catch (err) {
-    console.warn('[rk60-twin] Failed to fetch JSON data:', err);
-  }
+function initBenchmarks(benchmarks) {
+  const benchTabs = Array.from(document.querySelectorAll('.bench-tab[data-bench]'));
+  const benchPanels = Array.from(document.querySelectorAll('.bench-panel[data-bench-panel]'));
+  const usesHiddenAttr = benchPanels.some((p) => p.hasAttribute('hidden'));
 
-  // --- PART 1: Benchmarks Explorer ---
-  if (benchmarks) {
-    const benchTabs = Array.from(document.querySelectorAll('.bench-tab[data-bench]'));
-    const benchPanels = Array.from(document.querySelectorAll('.bench-panel[data-bench-panel]'));
-    const usesHiddenAttr = benchPanels.some((p) => p.hasAttribute('hidden'));
-
-    const activateBench = (key) => {
-      benchTabs.forEach((tab) => {
-        const on = tab.dataset.bench === key;
-        tab.classList.toggle('active', on);
-        tab.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      benchPanels.forEach((panel) => {
-        const on = panel.dataset.benchPanel === key;
-        panel.classList.toggle('active', on);
-        if (usesHiddenAttr) panel.hidden = !on;
-      });
-    };
-
+  const activateBench = (key) => {
     benchTabs.forEach((tab) => {
-      tab.addEventListener('click', () => activateBench(tab.dataset.bench));
+      const on = tab.dataset.bench === key;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    benchPanels.forEach((panel) => {
+      const on = panel.dataset.benchPanel === key;
+      panel.classList.toggle('active', on);
+      if (usesHiddenAttr) panel.hidden = !on;
+    });
+  };
 
-    const hw2ChartEl = document.getElementById('hw2Chart');
-    const oodSlider = document.getElementById('hw2OodSlider');
-    const oodValueEl = document.getElementById('hw2OodValue');
+  benchTabs.forEach((tab) => {
+    tab.addEventListener('click', () => activateBench(tab.dataset.bench));
+  });
 
-    const renderAllBenchmarks = () => {
-      renderVepmBenchmarks(document.getElementById('vepmChart'), benchmarks.vepm);
-      renderHw1Benchmarks(document.getElementById('hw1Chart'), benchmarks.hw1);
-      const oodIdx = oodSlider ? Number(oodSlider.value) || 0 : 0;
-      renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, oodIdx, oodValueEl);
-    };
-
-    renderAllBenchmarks();
-
-    if (oodSlider) {
-      oodSlider.addEventListener('input', () => {
-        renderHw2Benchmarks(hw2ChartEl, benchmarks.hw2, Number(oodSlider.value) || 0, oodValueEl);
-      });
-    }
-
-    window.addEventListener('portfolio:langchange', renderAllBenchmarks);
+  const hw2ChartEl = document.getElementById('hw2Chart');
+  const oodSlider = document.getElementById('hw2OodSlider');
+  const oodValueEl = document.getElementById('hw2OodValue');
+  const levels = benchmarks?.hw2?.ood_levels_mm;
+  if (oodSlider) {
+    oodSlider.disabled = !Array.isArray(levels) || !levels.length;
+    if (!oodSlider.disabled) oodSlider.max = String(levels.length - 1);
   }
 
-  // --- PART 2: RK-60 3D Digital Twin ---
+  const renderAllBenchmarks = () => {
+    // The overview and the drawer must agree, even when a dataset is incomplete.
+    const act = rowsOf(benchmarks?.hw2?.nominal).find((row) => row.name === 'ACT-Lite');
+    const headlineValues = {
+      m2v: metric(benchmarks?.hw1?.sync_max_diff_deg, 4, '°'),
+      m3v: metric(benchmarks?.hw1?.fault_halt_ms, 0, ' ms'),
+      m4v: [act?.success_pct, act?.collision_pct].every(Number.isFinite)
+        ? `${act.success_pct}% / ${act.collision_pct}%` : unavailable(),
+    };
+    for (const [key, value] of Object.entries(headlineValues)) {
+      const el = document.querySelector(`[data-i18n="rk60.${key}"]`);
+      if (el) el.textContent = value;
+    }
+    renderVepmBenchmarks(document.getElementById('vepmChart'), benchmarks?.vepm);
+    renderHw1Benchmarks(document.getElementById('hw1Chart'), benchmarks?.hw1);
+    const oodIdx = oodSlider ? Number(oodSlider.value) || 0 : 0;
+    renderHw2Benchmarks(hw2ChartEl, benchmarks?.hw2, oodIdx, oodValueEl);
+  };
+
+  renderAllBenchmarks();
+
+  if (oodSlider) {
+    oodSlider.addEventListener('input', () => {
+      renderHw2Benchmarks(hw2ChartEl, benchmarks?.hw2, Number(oodSlider.value) || 0, oodValueEl);
+    });
+  }
+
+  window.addEventListener('portfolio:langchange', renderAllBenchmarks);
+}
+
+function validGait(gait) {
+  const vector = (v, length) => Array.isArray(v) && v.length === length && v.every(Number.isFinite);
+  const meta = gait?.meta;
+  if (meta?.angleUnit !== 'deg' || !Number.isFinite(meta.shoulderOffsetZ) ||
+      !Number.isFinite(meta.ballAboveSole)) return false;
+  if (!LEG_ORDER.every((leg) => ['hip', 'ankle', 'sole'].every((k) => vector(meta.legs?.[leg]?.[k], 3)))) {
+    return false;
+  }
+  return ['Q', 'W', 'E', 'A', 'S', 'D'].every((key) => {
+    const mode = gait.modes?.[key];
+    return Number.isFinite(mode?.duration) && mode.duration > 0 &&
+      Array.isArray(mode.frames) && mode.frames.length > 0 &&
+      mode.frames.every((f, i, frames) => Number.isFinite(f?.t) && (!i || f.t >= frames[i - 1].t) &&
+        typeof f.p === 'string' && vector(f.q, 12) && vector(f.b, 4) &&
+        vector(f.s, 4) && f.s.every((s) => s === 0 || s === 1));
+  });
+}
+
+function initPlayback(gait) {
   const canvas = document.getElementById('rk60Canvas');
-  if (!canvas || !gait || !gait.modes) return;
+  if (!canvas) return;
+  if (!validGait(gait)) {
+    const workbench = canvas.closest('.stage-grid');
+    if (workbench) {
+      const message = document.createElement('p');
+      message.className = 'hud-chip';
+      message.dataset.i18n = 'rk60.unavailable';
+      message.textContent = unavailable();
+      workbench.replaceChildren(message);
+    }
+    return;
+  }
 
   const cam = new OrbitCamera({
     theta: -0.82,
@@ -486,19 +566,46 @@ export async function initRk60Workbench() {
   });
   cam.attach(canvas);
 
-  let needsRender = true;
-  const scene = new Scene3D(canvas, {
-    onResize: () => {
-      needsRender = true;
-    },
+  // On narrow screens the plot and table sit a full viewport below the robot.
+  // Keep one clock for the workbench but skip projection when the robot is hidden.
+  const renderGate = createRenderGate({
+    target: canvas.closest('.stage-grid') || canvas,
+    fpsCap: window.innerWidth < 768 ? 30 : 0,
   });
+  const scene = new Scene3D(canvas, { onResize: renderGate.wake });
+  const chartCanvas = document.getElementById('rk60JointChart');
+  let stageVisible = true;
+  let chartVisible = true;
+  let readoutDirty = true;
+  function refreshReadout() {
+    readoutDirty = true;
+    renderGate.wake();
+  }
+  if ('IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === canvas) stageVisible = entry.isIntersecting;
+        if (entry.target === chartCanvas) chartVisible = entry.isIntersecting;
+      }
+      refreshReadout();
+    });
+    visibility.observe(canvas);
+    if (chartCanvas) visibility.observe(chartCanvas);
+  }
+
+  // OrbitCamera updates its targets on input. Wake a paused view to ease to them.
+  canvas.addEventListener('pointermove', () => {
+    if (cam.isDragging) renderGate.wake();
+  });
+  canvas.addEventListener('wheel', (event) => {
+    if (event.ctrlKey || event.shiftKey) renderGate.wake();
+  }, { passive: true });
+  canvas.addEventListener('dblclick', renderGate.wake);
 
   // Playback & visual state
   let activeCmd = 'W';
   let playTime = 0;
-  let isPlaying = true;
-  let userPaused = false;
-  let isVisible = true;
+  let isPlaying = !renderGate.isStatic();
   let speedIdx = 1; // 1x default
   let wallTarget = 0; // 0 = floor, Math.PI/2 = vertical 90 deg steel wall
   let wallAngle = 0;
@@ -517,8 +624,9 @@ export async function initRk60Workbench() {
   const interlockEl = document.getElementById('rk60Interlock');
   const telemetryEl = document.getElementById('rk60Telemetry');
   const jointChart = createJointChart(
-    document.getElementById('rk60JointChart'),
-    document.getElementById('rk60JointLegend')
+    chartCanvas,
+    document.getElementById('rk60JointLegend'),
+    refreshReadout
   );
   if (jointChart) jointChart.setMode(gait.modes[activeCmd]);
   const magPills = {};
@@ -541,9 +649,9 @@ export async function initRk60Workbench() {
             (leg) => `
             <tr>
               <td><span class="rk60-tel-dot" data-tel-dot="${leg}"></span>${leg}</td>
-              <td data-tel="${leg}-0">0.0°</td>
-              <td data-tel="${leg}-1">0.0°</td>
-              <td data-tel="${leg}-2">0.0°</td>
+              <td data-tel="${leg}-0">—</td>
+              <td data-tel="${leg}-1">—</td>
+              <td data-tel="${leg}-2">—</td>
             </tr>`
           ).join('')}
         </tbody>
@@ -578,15 +686,14 @@ export async function initRk60Workbench() {
     const p = getCamPresetParams(name, wallTarget > 0.5);
     cam.setPreset(p, false);
     cam.defaultPreset = { ...cam.defaultPreset, ...p };
-    needsRender = true;
+    renderGate.wake();
   };
 
   const updatePlayBtnUI = () => {
     if (!playBtn) return;
-    const playingNow = isPlaying && !userPaused;
-    playBtn.textContent = playingNow ? t('rk60.pause', 'Pause') : t('rk60.play', 'Play');
-    playBtn.setAttribute('aria-pressed', playingNow ? 'true' : 'false');
-    playBtn.classList.toggle('active', playingNow);
+    playBtn.textContent = isPlaying ? t('rk60.pause', 'Pause') : t('rk60.play', 'Play');
+    playBtn.setAttribute('aria-pressed', String(isPlaying));
+    playBtn.classList.toggle('active', isPlaying);
   };
 
   const setMode = (cmd) => {
@@ -596,7 +703,7 @@ export async function initRk60Workbench() {
     cmdBtns.forEach((b) => b.classList.toggle('active', b.dataset.cmd === cmd));
     if (scrubEl) scrubEl.value = '0';
     if (jointChart) jointChart.setMode(gait.modes[cmd]);
-    needsRender = true;
+    refreshReadout();
   };
 
   // Wire controls
@@ -606,10 +713,9 @@ export async function initRk60Workbench() {
 
   if (playBtn) {
     playBtn.addEventListener('click', () => {
-      userPaused = !userPaused;
-      isPlaying = !userPaused;
+      isPlaying = !isPlaying;
       updatePlayBtnUI();
-      needsRender = true;
+      renderGate.wake();
     });
     updatePlayBtnUI();
   }
@@ -627,14 +733,18 @@ export async function initRk60Workbench() {
     scrubEl.addEventListener('pointerdown', () => {
       isScrubbing = true;
     });
-    scrubEl.addEventListener('pointerup', () => {
+    const finishScrub = () => {
       isScrubbing = false;
-    });
+      renderGate.wake();
+    };
+    scrubEl.addEventListener('pointerup', finishScrub);
+    scrubEl.addEventListener('pointercancel', finishScrub);
+    scrubEl.addEventListener('lostpointercapture', finishScrub);
     scrubEl.addEventListener('input', () => {
       const modeData = gait.modes[activeCmd];
       const dur = modeData.duration || 1;
       playTime = (Number(scrubEl.value) / 100) * dur;
-      needsRender = true;
+      refreshReadout();
     });
   }
 
@@ -655,7 +765,7 @@ export async function initRk60Workbench() {
       syncWallBtn();
       const p = getCamPresetParams(camPreset, wallTarget > 0.5);
       cam.setPreset(p, false);
-      needsRender = true;
+      renderGate.wake();
     });
   }
 
@@ -691,57 +801,7 @@ export async function initRk60Workbench() {
     btn.addEventListener('click', () => applyCamPreset(btn.dataset.cam));
   });
 
-  // Stop the animation loop entirely when offscreen or when the tab is hidden.
-  // Reduced-motion users get a static frame with manual scrubbing still available.
-  const renderGate = createRenderGate({
-    target: canvas.parentElement || canvas,
-    onVisibility: (visible) => {
-      isVisible = visible;
-    },
-    onWake: () => {
-      needsRender = true;
-    },
-    fpsCap: window.innerWidth < 768 ? 30 : 0,
-  });
-  if (renderGate.isStatic()) {
-    isPlaying = false;
-    userPaused = true;
-    updatePlayBtnUI(); // keep the button label in sync with the static state
-  }
-
-  // Resize cleanly whenever workbench tab changes, then let the gate decide
-  // whether the loop should run (do not force isVisible by hand).
-  window.addEventListener('workbench:tabchange', () => {
-    requestAnimationFrame(() => {
-      renderGate.wake();
-      scene.resize();
-      if (jointChart) jointChart.resize();
-      needsRender = true;
-      renderFrame(0);
-    });
-  });
-
-  // Render one complete RK-60 frame
-  function renderFrame(dt) {
-    const modeData = gait.modes[activeCmd];
-    const dur = modeData.duration || 1;
-
-    if (isPlaying && !userPaused && !isScrubbing && isVisible) {
-      playTime = (playTime + dt * SPEEDS[speedIdx]) % dur;
-      if (scrubEl) {
-        scrubEl.value = String(((playTime / dur) * 100).toFixed(1));
-      }
-    }
-
-    // Smoothly interpolate wall angle 0 <-> PI/2
-    const wallK = 1 - Math.exp(-7.5 * Math.min(dt || 0.016, 0.1));
-    wallAngle += (wallTarget - wallAngle) * wallK;
-    if (Math.abs(wallTarget - wallAngle) < 1e-4) wallAngle = wallTarget;
-    const wallFactor = wallAngle / (Math.PI / 2);
-
-    const frame = sampleModeFrame(modeData, playTime);
-    if (!frame) return;
-
+  function renderPose(frame, dt, wallFactor) {
     // Wall rotation matrix around X (+PI/2 maps +Y forward -> +Z straight up, +Z normal -> -Y facing viewer)
     const Rwall = rx(wallAngle);
     const toDisplay = (p) => mulMat3Vec3(Rwall, p);
@@ -753,7 +813,8 @@ export async function initRk60Workbench() {
     cam.tTarget[0] = torsoFocus[0];
     cam.tTarget[1] = torsoFocus[1];
     cam.tTarget[2] = torsoFocus[2];
-    cam.update(dt || 0.016);
+    if (renderGate.isStatic()) cam.setPreset({}, true);
+    else cam.update(dt);
 
     // Clear viewport with deep espresso-charcoal studio gradient
     scene.clear({ bgTop: '#1c1610', bgBot: '#100c08' });
@@ -793,9 +854,6 @@ export async function initRk60Workbench() {
       const fk = solveLegFK(gait.meta, legName, q0, q1, q2, frame.b);
       return {
         name: legName,
-        q0,
-        q1,
-        q2,
         support,
         hip: toDisplay(fk.hip),
         shoulder: toDisplay(fk.shoulder),
@@ -1014,53 +1072,55 @@ export async function initRk60Workbench() {
     // Painter's-algorithm sorted render
     scene.render('solid');
 
-    // Minimal physics cue only when climbing 90° wall (positioned clear of DOM top HUD)
+    // This is a rotated trajectory, not a measured wall trial.
     if (wallFactor > 0.5) {
       const ctx = scene.ctx;
       ctx.save();
       ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillStyle = 'rgba(226, 169, 91, 0.82)';
-      ctx.fillText('g = 9.81 m/s² ↓ · 236 N/foot mag lock', 14, 56);
+      ctx.fillText(t('rk60.wallStudy', '90° wall · kinematic view'), 14, 56);
       ctx.restore();
     }
+  }
 
-    // --- Update Live DOM HUD ---
-    if (phaseEl) phaseEl.textContent = `${t('rk60.phasePrefix', 'PHASE:')} ${frame.p}`;
-    if (timeEl) timeEl.textContent = `${playTime.toFixed(2)}s`;
+  function setText(el, value) {
+    if (el && el.textContent !== value) el.textContent = value;
+  }
+  const fmtDeg = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}°`;
 
-    const nGrounded = grounded.length;
+  function renderReadout(frame, wallFactor) {
+    setText(phaseEl, `${t('rk60.phasePrefix', 'PHASE:')} ${frame.p}`);
+    setText(timeEl, `${playTime.toFixed(2)}s`);
+    const nGrounded = frame.s.filter((s) => s === 1).length;
     if (interlockEl) {
       if (nGrounded === 4) {
-        interlockEl.textContent = t('rk60.lockAll', '4/4 MAGNETS LOCKED');
-        interlockEl.dataset.state = 'safe';
+        setText(interlockEl, t('rk60.lockAll', '4/4 SUPPORTS'));
       } else if (nGrounded >= 3) {
-        interlockEl.textContent = t('rk60.lockSafe', '3-OF-4 MAGNET LOCK: SAFE');
-        interlockEl.dataset.state = 'safe';
+        setText(interlockEl, t('rk60.lockSafe', '3/4 SUPPORTS'));
       } else {
-        interlockEl.textContent = `${t('rk60.lockWarn', 'INTERLOCK WARNING')} (${nGrounded}/4)`;
-        interlockEl.dataset.state = 'warn';
+        setText(interlockEl, `${t('rk60.lockWarn', 'INTERLOCK WARNING')} (${nGrounded}/4)`);
       }
+      const state = nGrounded >= 3 ? 'safe' : 'warn';
+      if (interlockEl.dataset.state !== state) interlockEl.dataset.state = state;
     }
 
-    for (let i = 0; i < legStates.length; i++) {
-      const leg = legStates[i];
-      const pill = magPills[leg.name];
+    for (let i = 0; i < LEG_ORDER.length; i++) {
+      const name = LEG_ORDER[i];
+      const support = frame.s[i] === 1;
+      const pill = magPills[name];
       if (pill) {
-        pill.classList.toggle('mag-on', leg.support);
-        pill.classList.toggle('mag-off', !leg.support);
+        pill.classList.toggle('mag-on', support);
+        pill.classList.toggle('mag-off', !support);
       }
-      const row = telCells[leg.name];
+      const row = telCells[name];
       if (row) {
-        if (row.dot) row.dot.style.background = leg.support ? '#2ea67a' : '#e2a95b';
-        const fmtDeg = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}°`;
-        if (row.q0) row.q0.textContent = fmtDeg(leg.q0);
-        if (row.q1) row.q1.textContent = fmtDeg(leg.q1);
-        if (row.q2) row.q2.textContent = fmtDeg(leg.q2);
+        if (row.dot) row.dot.style.background = support ? '#2ea67a' : '#e2a95b';
+        setText(row.q0, fmtDeg(frame.q[i * 3]));
+        setText(row.q1, fmtDeg(frame.q[i * 3 + 1]));
+        setText(row.q2, fmtDeg(frame.q[i * 3 + 2]));
       }
     }
-
-    // Keep the joint-angle trace on the exact same frame as the 3D pose.
-    if (jointChart) jointChart.render(playTime, frame, { wallFactor });
+    if (chartVisible) jointChart?.render(playTime, frame, { wallFactor });
   }
 
   // Refresh dynamic HUD strings immediately on EN/ZH language toggle
@@ -1069,22 +1129,43 @@ export async function initRk60Workbench() {
     syncWallBtn();
     if (telThLeg) telThLeg.textContent = t('rk60.thLeg', 'Leg');
     if (telThYaw) telThYaw.textContent = t('rk60.thYaw', 'Yaw');
-    needsRender = true;
-    renderFrame(0);
+    refreshReadout();
   });
 
-  // Main animation loop: the gate cancels rAF completely when offscreen or
-  // backgrounded, so no frames are spent on a canvas nobody can see.
-  let lastTs = performance.now();
-  function tick(ts) {
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-    lastTs = ts;
-    if (isVisible || needsRender) {
-      renderFrame(dt);
-      needsRender = false;
-    }
-    renderGate.schedule(tick);
+  function cameraMoving() {
+    // OrbitCamera uses shortest-path damping, so compare equivalent full turns.
+    const delta = cam.tTheta - cam.theta;
+    return Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta))) > 1e-4 ||
+      Math.abs(cam.tPhi - cam.phi) > 1e-4 || Math.abs(cam.tDist - cam.dist) > 1e-4 ||
+      cam.target.some((v, i) => Math.abs(v - cam.tTarget[i]) > 1e-5);
   }
-  renderFrame(0);
+
+  function tick(_ts, elapsedMs) {
+    // The gate resets elapsed time on wake. Slow devices still follow the gait clock.
+    const dt = elapsedMs / 1000;
+    const mode = gait.modes[activeCmd];
+    const advancing = isPlaying && !isScrubbing;
+    if (advancing) {
+      playTime = (playTime + dt * SPEEDS[speedIdx]) % mode.duration;
+      if (scrubEl) scrubEl.value = String(((playTime / mode.duration) * 100).toFixed(1));
+    }
+    if (wallAngle !== wallTarget) {
+      const wasWall = wallAngle > Math.PI / 4;
+      wallAngle += (wallTarget - wallAngle) * (1 - Math.exp(-7.5 * dt));
+      if (Math.abs(wallTarget - wallAngle) < 1e-4 || renderGate.isStatic()) wallAngle = wallTarget;
+      if (wasWall !== (wallAngle > Math.PI / 4)) readoutDirty = true;
+    }
+    const wallFactor = wallAngle / (Math.PI / 2);
+    const frame = sampleModeFrame(mode, playTime);
+    if (!frame) return;
+    if (stageVisible) renderPose(frame, dt, wallFactor);
+    if (advancing || readoutDirty) {
+      renderReadout(frame, wallFactor);
+      readoutDirty = false;
+    }
+    if (advancing || wallAngle !== wallTarget || (stageVisible && cameraMoving())) {
+      renderGate.schedule(tick);
+    }
+  }
   renderGate.start(tick);
 }

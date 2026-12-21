@@ -66,6 +66,7 @@ precision highp float;
 
 in vec3 world;
 
+uniform vec3 mid;
 uniform vec3 eye;
 uniform vec3 right;
 uniform vec3 up;
@@ -74,46 +75,59 @@ uniform float uBurst;
 
 out vec4 fragColor;
 
+// Map the six CAD color groups to illustrative studio finishes.
+// Work in linear light. The fourth channel controls highlight spread.
+vec4 finishForSwatch(vec3 swatch) {
+  if (swatch.g > 0.80) return vec4(0.56, 0.60, 0.64, 0.16); // polished silver
+  if (swatch.r > 0.90) return vec4(0.65, 0.205, 0.036, 0.34); // amber
+  if (swatch.r > 0.72) return vec4(0.35, 0.15, 0.07, 0.30); // copper
+  if (swatch.r > 0.50) return vec4(0.052, 0.054, 0.058, 0.82); // matte graphite
+  if (swatch.g > 0.60) return vec4(0.024, 0.072, 0.090, 0.18); // dark teal
+  return vec4(0.11, 0.135, 0.155, 0.23); // satin steel
+}
+
+float panel(float distanceToCenter, float spread) {
+  return 1.0 - smoothstep(0.015, 0.015 + spread * 0.85, abs(distanceToCenter));
+}
+
 void main() {
-  vec3 n = normalize(cross(dFdx(world), dFdy(world)));
-  if (dot(n, eye) < 0.0) n = -n;
+  vec3 normal = normalize(cross(dFdx(world), dFdy(world)));
+  // Orthographic view space keeps the lighting rig aligned with the camera.
+  vec3 n = vec3(dot(normal, right), dot(normal, up), dot(normal, eye));
+  if (n.z < 0.0) n = -n;
+  vec3 offset = world - mid;
+  vec2 p = vec2(dot(offset, right), dot(offset, up)) * 0.001;
+  vec4 finish = finishForSwatch(uColor);
+  float spread = finish.a;
+  float gloss = 1.0 - spread;
+  float grazing = 1.0 - clamp(n.z, 0.0, 1.0);
+  float fresnel = grazing * grazing * grazing;
 
-  // Blade Runner studio lighting: warm ember key + cold cyan fill + high backlight
-  vec3 keyDir  = normalize(eye * 0.62 + right * 0.56 + up * 0.55);
-  vec3 fillDir = normalize(eye * 0.34 - right * 0.78 - up * 0.24);
-  vec3 backDir = normalize(-eye * 0.28 - right * 0.42 + up * 0.86);
+  float key = max(dot(n, vec3(0.55, 0.74, 0.39)), 0.0);
+  float fill = max(dot(n, vec3(-0.88, 0.20, 0.43)), 0.0);
+  vec3 studio = vec3(0.082, 0.095, 0.11) + 0.07 * n.y;
+  studio += vec3(1.62, 1.30, 0.95) * key;
+  studio += vec3(0.26, 0.402, 0.48) * fill;
 
-  float ndv = clamp(dot(n, eye), 0.0, 1.0);
-  float fresnel = pow(1.0 - ndv, 2.35);
+  // Finite studio panels reflected by the machined surfaces. A small position
+  // term makes highlights travel across planes as the assembly opens.
+  vec2 reflected = 2.0 * n.z * n.xy + p * 0.72;
+  float softbox = panel(reflected.y + 0.34 * reflected.x - 0.61, spread);
+  float strip = panel(reflected.x + 0.40 * reflected.y + 0.76, spread);
+  float edge = panel(reflected.x + 0.30 * reflected.y - 1.04, spread + 0.08);
+  vec3 spec = vec3(1.40, 1.26, 1.12) * softbox;
+  spec += vec3(0.16, 0.46, 0.67) * strip;
+  spec += vec3(1.56, 0.62, 0.19) * edge;
 
-  float keyDiff  = max(dot(n, keyDir), 0.0);
-  float fillDiff = max(dot(n, fillDir), 0.0);
-  float backDiff = max(dot(n, backDir), 0.0);
-
-  vec3 hKey = normalize(keyDir + eye);
-  float specKey = pow(max(dot(n, hKey), 0.0), 44.0);
-  vec3 hFill = normalize(fillDir + eye);
-  float specFill = pow(max(dot(n, hFill), 0.0), 26.0);
-
-  vec3 warmEmber = vec3(0.97, 0.28, 0.12);
-  vec3 coldCyan  = vec3(0.04, 0.70, 0.78);
-
-  // Split Fresnel rim: molten ember on key side, cold cyan on shadow side
-  float rimSplit = smoothstep(-0.42, 0.52, dot(n, right) + dot(n, up) * 0.32);
-  vec3 rimTint = mix(coldCyan, warmEmber, rimSplit);
-
-  vec3 base = uColor * 0.84;
-  vec3 lit = base * (0.20 + keyDiff * 0.76 + fillDiff * 0.28);
-  lit += base * warmEmber * keyDiff * 0.28;
-  lit += base * coldCyan * (fillDiff * 0.36 + backDiff * 0.26);
-  lit += rimTint * fresnel * (0.72 + uBurst * 0.60);
-  lit += vec3(1.0, 0.82, 0.66) * specKey * 0.46;
-  lit += vec3(0.45, 0.94, 1.0) * specFill * 0.24;
-  lit += warmEmber * fresnel * uBurst * 0.42;
-
-  // Soft filmic shoulder
-  lit = (lit / (lit + vec3(0.44))) * 1.40;
-  fragColor = vec4(clamp(lit, 0.0, 1.0), 1.0);
+  // Wide falloff under the assembly, lifting the silhouette of the upper links.
+  float exposure = 0.63 + 0.54 * smoothstep(-0.17, 0.35, p.y);
+  vec3 rim = mix(vec3(0.08, 0.54, 0.69), vec3(1.0, 0.32, 0.08),
+                 smoothstep(-0.4, 0.4, n.x + n.y * 0.32));
+  vec3 lit = (finish.rgb * studio + spec * gloss * gloss) * exposure;
+  lit += rim * fresnel * (0.53 + uBurst * 1.4);
+  // ACES fitted curve followed by a square-root display approximation.
+  vec3 film = lit * (2.51 * lit + 0.03) / (lit * (2.43 * lit + 0.59) + 0.14);
+  fragColor = vec4(sqrt(clamp(film, 0.0, 1.0)), 1.0);
 }
 `;
 
@@ -169,18 +183,28 @@ async function loadExplodedAssets() {
   const bytes = new Uint8Array(rawBuf);
 
   let geomBuf;
-  if (
-    bytes.length >= 2 &&
-    bytes[0] === 0x1f &&
-    bytes[1] === 0x8b &&
-    typeof DecompressionStream === 'function'
-  ) {
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream !== 'function') throw new Error('Missing gzip decoder');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     geomBuf = await new Response(stream).arrayBuffer();
   } else {
     geomBuf = bytes.buffer;
   }
 
+  // The binary contains tightly packed, non-indexed uint16 XYZ triangles.
+  // A host can also return a browser-decoded buffer with no gzip header.
+  let vertices = 0;
+  for (const def of meta.defs) {
+    if (def.start !== vertices || !Number.isInteger(def.count) || def.count <= 0 || def.count % 3) {
+      throw new Error('Invalid triangle range');
+    }
+    vertices += def.count;
+  }
+  if (!vertices || vertices * 6 !== geomBuf.byteLength || meta.partTypes !== meta.defs.length ||
+      meta.instances !== 588 || meta.items.length !== meta.instances || meta.motions.length !== meta.instances ||
+      !meta.items.every(([id, matrix]) => meta.defs[id] && matrix.length === 16 && matrix.every(Number.isFinite))) {
+    throw new Error('CAD data and manifest do not match');
+  }
   return { meta, geomBuf };
 }
 
@@ -366,6 +390,8 @@ export function initRk60Explode() {
   const barFillEl = document.getElementById('explodeBarFill');
   const replayBtn = document.getElementById('explodeReplayBtn');
   const resetCamBtn = document.getElementById('explodeResetCamBtn');
+  const captureBtn = document.getElementById('captureOpen');
+  const captureDialog = document.getElementById('captureDialog');
 
   if (!sticky || !glCanvas) return;
 
@@ -378,16 +404,11 @@ export function initRk60Explode() {
   function showFallback() {
     if (fallbackShown) return;
     fallbackShown = true;
-    glCanvas.style.display = 'none';
-    if (trailsCanvas) trailsCanvas.style.display = 'none';
-    if (!sticky.querySelector('.explode-fallback')) {
-      const img = document.createElement('img');
-      img.src = 'assets/media/rk60-exploded-preview.jpg';
-      img.alt = 'RK-60 Exploded CAD View';
-      img.className = 'explode-fallback';
-      sticky.appendChild(img);
-    }
-    if (phaseEl) phaseEl.textContent = t('rk60.expPhase0');
+    if (captureDialog?.open) captureDialog.close();
+    const rect = runway.getBoundingClientRect();
+    runway.classList.add('is-static');
+    if (watermark) watermark.style.opacity = '1';
+    if (rect.top < 0 && rect.bottom > innerHeight) runway.scrollIntoView({ behavior: 'instant' });
   }
 
   const gl = glCanvas.getContext('webgl2', {
@@ -431,6 +452,7 @@ export function initRk60Explode() {
   let cache = null;
   let shiftBuf = null;
   let ready = false;
+  let capturing = false;
 
   let cssW = 1;
   let cssH = 1;
@@ -627,11 +649,11 @@ export function initRk60Explode() {
     trailsCtx.restore();
   }
 
-  function renderFrame() {
+  function renderFrame(position = curP) {
     if (!ready || !cache) return;
     dirty = false;
 
-    const { p, f, burst, force, spin } = mapProgress(curP);
+    const { p, f, burst, force, spin } = mapProgress(position);
     const motions = cache.orderedMotions;
     const shifts = cache.shifts;
     const centers = cache.worldCenters;
@@ -679,8 +701,12 @@ export function initRk60Explode() {
     const el = clamp(0.37 + userEl + Math.sin(p * Math.PI) * 0.10, -1.35, 1.35);
     const zoom = 1.06 - p * 0.08;
     const aspect = Math.max(0.25, glCanvas.width / Math.max(1, glCanvas.height));
-    const portraitGuard = aspect < 1 ? 1 / Math.max(0.58, aspect) : 1;
-    const extent = BASE_EXTENT * zoom * portraitGuard;
+    // Start close on the assembly. Pull back as the separation paths fan out.
+    const travel = clamp((p - 0.07) / 0.25, 0, 1);
+    const ease = travel * travel * (3 - 2 * travel);
+    const near = Math.max(0.57, 0.64 / aspect);
+    const far = Math.max(1.04, 1.12 / aspect);
+    const extent = BASE_EXTENT * zoom * (near + (far - near) * ease);
 
     const { eye, right, up } = computeCameraBasis(az, el);
 
@@ -711,18 +737,18 @@ export function initRk60Explode() {
     gl.bindVertexArray(null);
 
     drawTrails(burst, eye, right, up, extent, aspect);
-    updateHUD(p, f, decoupledCount);
+    if (!capturing) updateHUD(p, f, decoupledCount);
   }
 
   function scheduleLoop() {
-    if (rafId || document.hidden || !ready) return;
+    if (rafId || document.hidden || !ready || capturing) return;
     lastTickTime = performance.now();
     rafId = requestAnimationFrame(tick);
   }
 
   function tick(now) {
     rafId = 0;
-    if (document.hidden || !ready) return;
+    if (document.hidden || !ready || capturing) return;
 
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTickTime) / 1000));
     lastTickTime = now;
@@ -773,6 +799,7 @@ export function initRk60Explode() {
   let resizeRaf = 0;
   function applyCanvasSize() {
     resizeRaf = 0;
+    if (capturing || fallbackShown) return;
     const rect = sticky.getBoundingClientRect();
     const nextW = Math.max(1, Math.round(rect.width));
     const nextH = Math.max(1, Math.round(rect.height));
@@ -821,6 +848,7 @@ export function initRk60Explode() {
   // Passive scroll listener (NEVER traps wheel scroll)
   let reelScrollY = null;
   function onScroll() {
+    if (capturing || fallbackShown) return;
     if (autoBlast && Math.abs(window.scrollY - reelScrollY) < 1) return;
     reelScrollY = null;
     if (autoBlast) {
@@ -907,7 +935,7 @@ export function initRk60Explode() {
   }
 
   document.getElementById('watchReel')?.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (fallbackShown || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (location.hash !== '#rk60-explode') history.pushState(null, '', '#rk60-explode');
     runway.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -933,6 +961,11 @@ export function initRk60Explode() {
 
   // Sync bilingual HUD immediately on language change
   window.addEventListener('portfolio:langchange', () => {
+    if (fallbackShown) return;
+    if (!ready) {
+      phaseEl.textContent = t('rk60.loading');
+      return;
+    }
     updateReplayButtonLabel();
     updateHUD(curP, lastPhaseF, lastDecoupledCount);
   });
@@ -952,17 +985,52 @@ export function initRk60Explode() {
   });
 
   // Handle WebGL context loss gracefully
-  glCanvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
+  glCanvas.addEventListener('webglcontextlost', () => {
     ready = false;
     showFallback();
   });
 
   updateReplayButtonLabel();
+  phaseEl.textContent = t('rk60.loading');
+
+  // Reuse this GL context at the output resolution. Copy its pixels in the
+  // same frame, since preserveDrawingBuffer is deliberately disabled.
+  function enableCapture() {
+    if (!captureBtn || !captureDialog?.showModal || !trailsCtx) return;
+    import('./reel-capture.js').then(({ initCapture }) => {
+      if (!ready) return;
+      initCapture(captureBtn, captureDialog, {
+        begin() {
+          interruptPlayback();
+          capturing = true;
+          return curP;
+        },
+        draw(position, ctx) {
+          const { width, height } = ctx.canvas;
+          if (glCanvas.width !== width || glCanvas.height !== height) {
+            glCanvas.width = trailsCanvas.width = width;
+            glCanvas.height = trailsCanvas.height = height;
+          }
+          dpr = 1.5;
+          renderFrame(position);
+          ctx.drawImage(glCanvas, 0, 0);
+          ctx.drawImage(trailsCanvas, 0, 0);
+        },
+        end() {
+          capturing = false;
+          if (!ready) return;
+          cssW = 0;
+          targetP = curP = readScrollProgress();
+          applyCanvasSize();
+        },
+      });
+    }).catch((err) => console.warn('Reel capture unavailable', err));
+  }
 
   // Fetch & initialize GPU buffers
   loadExplodedAssets()
     .then(({ meta, geomBuf }) => {
+      if (fallbackShown) return;
       cache = buildMotionCache(meta, MID);
 
       const posBuf = gl.createBuffer();
@@ -1022,12 +1090,16 @@ export function initRk60Explode() {
       gl.depthFunc(gl.LESS);
 
       ready = true;
+      replayBtn.disabled = resetCamBtn.disabled = false;
       targetP = readScrollProgress();
       curP = targetP;
       applyCanvasSize();
       renderFrame();
+      enableCapture();
+      if (autoBlast) scheduleLoop();
     })
-    .catch(() => {
+    .catch((err) => {
+      console.warn('Using static RK-60 preview', err);
       showFallback();
     });
 }

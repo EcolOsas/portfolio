@@ -1,4 +1,3 @@
-import { initArcade } from './portfolio-arcade.js';
 import { t } from './i18n.js';
 
 // Parameterize the strokes on a surface of revolution. The pen lifts between
@@ -124,5 +123,4 @@ export function initChapterStudies() {
   initEgg();
   const wipe=document.querySelector('#chassisWipe');
   wipe.addEventListener('input',()=>wipe.parentElement.style.setProperty('--wipe',wipe.value+'%'));
-  initArcade();
 }

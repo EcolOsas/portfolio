@@ -1,5 +1,5 @@
 // Blade Runner Noir Atmospheric FX — Shanghai Port Shipyard × Robotics
-// Drives opening letterbox reveal, live Shanghai CST clock, precision reticle cursor,
+// Drives the live Shanghai CST clock, precision reticle cursor,
 // and full-viewport scroll-coupled atmospheric canvas (sky, searchlights, parallax
 // shipyard skyline, ember flares, holographic signs, 2-depth diagonal rain & fog).
 
@@ -30,12 +30,8 @@ function seededRand(seed) {
   };
 }
 
-function initLetterboxReveal(reducedMotion) {
-  const delay = reducedMotion ? 40 : 220;
-  window.setTimeout(() => {
-    document.body.classList.remove('intro');
-    document.body.classList.add('ready');
-  }, delay);
+function suspended() {
+  return document.hidden || document.documentElement.classList.contains('reel-capture');
 }
 
 function initShanghaiClock() {
@@ -56,7 +52,7 @@ function initShanghaiClock() {
   }
 
   function updateClock() {
-    if (document.hidden) return;
+    if (suspended()) return;
     if (fmt) {
       el.textContent = `${fmt.format(new Date())} CST`;
     } else {
@@ -75,7 +71,7 @@ function initShanghaiClock() {
   });
 }
 
-function initReticleCursor(reducedMotion) {
+function initReticleCursor(motionQuery) {
   const cur = document.getElementById('cur');
   if (!cur) return;
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -97,7 +93,7 @@ function initReticleCursor(reducedMotion) {
 
   function stepCursor() {
     rafId = 0;
-    if (document.hidden) return;
+    if (suspended()) return;
     const dx = mx - cx;
     const dy = my - cy;
     cx += dx * 0.26;
@@ -115,11 +111,12 @@ function initReticleCursor(reducedMotion) {
   window.addEventListener(
     'mousemove',
     (e) => {
+      if (suspended()) return;
       mx = e.clientX;
       my = e.clientY;
       cur.style.opacity = '1';
 
-      if (!initialized || reducedMotion) {
+      if (!initialized || motionQuery?.matches) {
         initialized = true;
         cx = mx;
         cy = my;
@@ -272,14 +269,9 @@ function buildSkylineLayer(width, height, layerIdx) {
 }
 
 export function initBladeRunnerAtmosphere() {
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  initLetterboxReveal(reducedMotion);
+  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   initShanghaiClock();
-  initReticleCursor(reducedMotion);
+  initReticleCursor(motionQuery);
 
   const canvas = document.getElementById('atmoCanvas');
   if (!canvas) return;
@@ -302,6 +294,8 @@ export function initBladeRunnerAtmosphere() {
 
   let rafId = 0;
   let lastFrame = 0;
+  let nextFrame = 0;
+  let needsResize = true;
   let elapsed = 0;
 
   // Sky mood endpoints: Top = Molten Amber/Ember, Lower chapters = Cyber Shipyard Teal
@@ -381,7 +375,9 @@ export function initBladeRunnerAtmosphere() {
 
   function renderFrame(dt) {
     elapsed += dt;
-    curScrollT += (targetScrollT - curScrollT) * (reducedMotion ? 1 : 0.08);
+    const reducedMotion = motionQuery?.matches;
+    // Keep the original 60 Hz easing speed even with fewer sky redraws.
+    curScrollT += (targetScrollT - curScrollT) * (reducedMotion ? 1 : 1 - Math.pow(0.92, dt * 60));
     const mood = clamp(curScrollT, 0, 1);
 
     // 1. Scroll-coupled Blade Runner sky gradient
@@ -587,39 +583,43 @@ export function initBladeRunnerAtmosphere() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     rebuildScene();
-    renderFrame(0);
-  }
-
-  let resizeRaf = 0;
-  function onResize() {
-    if (resizeRaf) return;
-    resizeRaf = requestAnimationFrame(() => {
-      resizeRaf = 0;
-      resize();
-    });
   }
 
   function loop(now) {
     rafId = 0;
-    if (document.hidden || reducedMotion) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
-    lastFrame = now;
-    renderFrame(dt);
-    rafId = requestAnimationFrame(loop);
+    if (suspended()) return;
+    if (needsResize || motionQuery?.matches || now >= nextFrame - 1) {
+      if (needsResize) {
+        resize();
+        needsResize = false;
+        nextFrame = now;
+      }
+      const dt = motionQuery?.matches ? 0 : clamp((now - lastFrame) / 1000, 0, 0.05);
+      renderFrame(dt);
+      lastFrame = now;
+      // Preserve fractional frame time across different display refresh rates.
+      const interval = 1000 / (w < 768 ? 24 : 30);
+      nextFrame = (now - nextFrame > interval ? now : nextFrame) + interval;
+    }
+    if (!motionQuery?.matches) rafId = requestAnimationFrame(loop);
   }
 
   function startLoop() {
-    if (reducedMotion || document.hidden || rafId) return;
+    if (suspended() || rafId) return;
     lastFrame = performance.now();
+    nextFrame = 0;
     rafId = requestAnimationFrame(loop);
   }
 
-  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('resize', () => {
+    needsResize = true;
+    startLoop();
+  }, { passive: true });
   window.addEventListener(
     'scroll',
     () => {
       targetScrollT = readScrollNorm();
-      if (reducedMotion) renderFrame(0);
+      if (motionQuery?.matches) startLoop();
     },
     { passive: true }
   );
@@ -632,19 +632,17 @@ export function initBladeRunnerAtmosphere() {
     { passive: true }
   );
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    } else {
-      startLoop();
-    }
-  });
+  function syncLoop() {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    targetScrollT = readScrollNorm();
+    startLoop();
+  }
+  document.addEventListener('visibilitychange', syncLoop);
+  window.addEventListener('portfolio:capturechange', syncLoop);
+  motionQuery?.addEventListener?.('change', syncLoop);
 
   targetScrollT = readScrollNorm();
   curScrollT = targetScrollT;
-  resize();
   startLoop();
 }

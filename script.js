@@ -1,13 +1,22 @@
-import { initChapterStudies } from './js/chapter-studies.js';
 import { initI18n, setLang, getLang, t } from './js/i18n.js';
-import { initRk60Workbench } from './js/rk60-twin.js';
-import { initTelLab } from './js/tel-lab.js';
 import { initAutoplay } from './js/autoplay.js';
-import { initBladeRunnerAtmosphere } from './js/atmo-fx.js';
-import { initRk60Explode } from './js/rk60-explode.js';
 
 const CAN_HOVER = () =>
   window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+
+function containFocus(dialog) {
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const controls = dialog.querySelectorAll('button:enabled, a[href]');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+}
 
 /* 1. BILINGUAL TOGGLE (EN / 繁中) */
 function initLangToggle() {
@@ -37,6 +46,7 @@ function initNavOverlay() {
   const closeBtn = document.getElementById('navClose');
   const previewImg = document.getElementById('navPreviewImg');
   if (!trigger || !overlay) return;
+  containFocus(overlay);
   const browse = document.getElementById('browseProjects');
 
   const links = Array.from(overlay.querySelectorAll('.nav-overlay-links a'));
@@ -44,6 +54,7 @@ function initNavOverlay() {
 
   const openNav = () => {
     lastFocused = document.activeElement;
+    overlay.inert = false;
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -54,6 +65,7 @@ function initNavOverlay() {
 
   const closeNav = (restoreFocus = false) => {
     if (!overlay.classList.contains('open')) return;
+    overlay.inert = true;
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     trigger.setAttribute('aria-expanded', 'false');
@@ -71,6 +83,7 @@ function initNavOverlay() {
   });
 
   if (closeBtn) closeBtn.addEventListener('click', () => closeNav(true));
+  overlay.querySelector('.logo-square')?.addEventListener('click', () => closeNav(false));
 
   links.forEach((link) => {
     const swapPreview = () => {
@@ -114,11 +127,13 @@ function initScrollChoreography() {
       link.href = sec.id ? `#${sec.id}` : '#top';
       link.dataset.index = String(idx);
       const span = document.createElement('span');
-      span.textContent = label;
+      span.dataset.i18n = 'strip.' + sec.id;
+      span.textContent = t(span.dataset.i18n, label);
       link.appendChild(span);
       link.addEventListener('click', (event) => {
         event.preventDefault();
-        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        sec.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
       });
       dotsNav.appendChild(link);
       dotButtons.push(link);
@@ -150,7 +165,7 @@ function initScrollChoreography() {
     if (header) header.classList.toggle('scrolled', scrollY > 40);
     dotsNav?.style.setProperty('--read', `${pct.toFixed(2)}%`);
 
-    const anchorY = window.innerHeight * 0.35;
+    const anchorY = scrollY >= maxScroll - 1 ? window.innerHeight : window.innerHeight * 0.35;
 
     if (sections.length) {
       let nextKey = sections[0].dataset.sectionKey;
@@ -197,6 +212,7 @@ function initScrollChoreography() {
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(onScroll).observe(document.body);
   window.addEventListener('portfolio:langchange', renderIndicator);
   updateScroll();
   renderIndicator();
@@ -264,6 +280,7 @@ function initFilmstrips() {
       slides.forEach((slide, idx) => {
         const isActive = idx === nextIdx;
         slide.classList.toggle('active', isActive);
+        slide.inert = !isActive;
         // Playback is owned by js/autoplay.js; it re-syncs on the class mutation.
       });
 
@@ -278,6 +295,7 @@ function initFilmstrips() {
       });
     };
 
+    activateSlide(slides[currentIdx].dataset.slide, false);
     thumbs.forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
         if (CAN_HOVER()) activateSlide(btn.dataset.target, false);
@@ -328,7 +346,10 @@ function initMiniShowcases() {
 
     const activate = (target) => {
       const targetStr = String(target);
-      slides.forEach((s) => s.classList.toggle('active', s.dataset.miniSlide === targetStr));
+      slides.forEach((s) => {
+        s.inert = s.dataset.miniSlide !== targetStr;
+        s.classList.toggle('active', !s.inert);
+      });
       thumbs.forEach((b) => {
         const on = b.dataset.miniTarget === targetStr;
         b.classList.toggle('active', on);
@@ -336,6 +357,7 @@ function initMiniShowcases() {
       });
     };
 
+    activate((slides.find((s) => s.classList.contains('active')) || slides[0]).dataset.miniSlide);
     thumbs.forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
         if (CAN_HOVER()) activate(btn.dataset.miniTarget);
@@ -357,12 +379,12 @@ function initHorizontalGalleries() {
 
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
-        track.scrollBy({ left: -stepSize(), behavior: 'smooth' });
+        track.scrollBy({ left: -stepSize(), behavior: scrollBehavior() });
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
-        track.scrollBy({ left: stepSize(), behavior: 'smooth' });
+        track.scrollBy({ left: stepSize(), behavior: scrollBehavior() });
       });
     }
 
@@ -446,6 +468,7 @@ function initLightbox() {
   const captionEl = document.getElementById('lightboxCaption');
 
   if (!modal || !closeBtn || !prevBtn || !nextBtn || !imgEl || !captionEl) return;
+  containFocus(modal);
 
   const items = Array.from(document.querySelectorAll('[data-lightbox]'));
   if (!items.length) return;
@@ -576,24 +599,27 @@ function initMouseSpotlights() {
 }
 
 /* 13. INITIALIZE ATMOSPHERE & 3D LABS SAFELY */
-async function initLabs() {
-  const safeInit = async (name, fn, onError) => {
+function initLabs() {
+  // Isolate optional downloads as well as exceptions during initialization.
+  async function start(module, entry, fallback) {
     try {
-      await Promise.resolve(fn());
+      const lab = await module;
+      await lab[entry]();
     } catch (error) {
-      console.error(`[${name}] Failed to initialize:`, error);
-      if (typeof onError === 'function') onError();
+      console.warn(`[${entry}] unavailable`, error);
+      fallback?.();
     }
-  };
-
-  await Promise.all([
-    safeInit('Blade Runner Atmosphere', initBladeRunnerAtmosphere, () => {
-      document.body.classList.remove('intro');
-    }),
-    safeInit('RK-60 Explode', initRk60Explode),
-    safeInit('RK-60 Workbench', initRk60Workbench),
-    safeInit('TEL Lab', initTelLab),
-  ]);
+  }
+  start(import('./js/atmo-fx.js'), 'initBladeRunnerAtmosphere');
+  start(import('./js/rk60-explode.js'), 'initRk60Explode', () => {
+    document.getElementById('rk60-explode').classList.add('is-static');
+  });
+  start(import('./js/rk60-twin.js'), 'initRk60Workbench');
+  start(import('./js/tel-lab.js'), 'initTelLab');
+  start(import('./js/chapter-studies.js'), 'initChapterStudies');
+  start(import('./js/portfolio-arcade.js'), 'initArcade', () => {
+    document.querySelectorAll('.arcade-card, #puttToggle, a[href="#ring-court"]').forEach((el) => el.hidden = true);
+  });
 }
 
 function bootstrap() {
@@ -605,7 +631,6 @@ function bootstrap() {
 
   initLangToggle();
   initNavOverlay();
-  initChapterStudies();
   initScrollChoreography();
   initWorkbenches();
   initFilmstrips();

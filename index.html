@@ -10,20 +10,23 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="白龍王 — Robotics Portfolio">
   <meta property="og:title" content="白龍王 — Robotics, VLA &amp; Physical Hardware">
-  <meta property="og:description" content="RK-60 magnetic wall-climbing quadruped, TEL vision-guided turret, FRC 6998 — real hardware, interactive 3D labs and verified telemetry.">
-  <meta property="og:image" content="https://whitedragonhho.xyz/assets/media/rk60-hw2-deploy.jpg">
-  <meta property="og:image:width" content="1600">
-  <meta property="og:image:height" content="901">
-  <meta property="og:image:alt" content="Real RK-60 quadruped hardware deployment on the lab bench">
+  <meta property="og:description" content="Explore all 588 parts of the RK-60 quadruped, replay its gait and watch hardware tests from my robotics projects.">
+  <meta property="og:image" content="https://whitedragonhho.xyz/assets/media/rk60-social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RK-60 quadruped in a partially exploded CAD view, with the 白龍王 signature.">
   <meta property="og:url" content="https://whitedragonhho.xyz/">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@shinOsaska">
+  <meta name="twitter:site" content="@shinOsaska">
   <meta name="twitter:title" content="白龍王 — Robotics, VLA &amp; Physical Hardware">
-  <meta name="twitter:description" content="RK-60 magnetic wall-climbing quadruped, TEL vision-guided turret, FRC 6998 — real hardware, interactive 3D labs and verified telemetry.">
-  <meta name="twitter:image" content="https://whitedragonhho.xyz/assets/media/rk60-hw2-deploy.jpg">
+  <meta name="twitter:description" content="Explore all 588 parts of the RK-60 quadruped, replay its gait and watch hardware tests from my robotics projects.">
+  <meta name="twitter:image" content="https://whitedragonhho.xyz/assets/media/rk60-social.jpg">
+  <meta name="twitter:image:alt" content="RK-60 quadruped in a partially exploded CAD view, with the 白龍王 signature.">
   <link rel="stylesheet" href="styles.css">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
-<body class="intro">
+<body>
 
   <!-- BLADE RUNNER CINEMATIC ATMOSPHERE & LETTERBOX LAYERS -->
   <canvas id="atmoCanvas" aria-hidden="true"></canvas>
@@ -69,7 +72,7 @@
     <div class="nav-overlay-body">
       <nav class="nav-overlay-links" aria-label="Chapters">
         <a href="#top" data-preview="assets/media/rk60-hardware.jpg" data-i18n="nav.intro">00 · INTRO</a>
-        <a href="#rk60-explode" data-preview="assets/media/rk60-exploded-preview.jpg" data-i18n="nav.explode">01A · RK-60 EXPLODED</a>
+        <a href="#rk60-explode" data-preview="assets/media/rk60-exploded-preview.jpg" data-i18n="nav.explode">01 · RK-60 EXPLODED</a>
         <a href="#shanghai-port" data-preview="assets/media/rk60-hardware.jpg" data-i18n="nav.rk60">01 · RK-60</a>
         <a href="#tel-frisbee" data-preview="assets/media/tel-robot-full.jpg" data-i18n="nav.tel">02 · CENTRAL D</a>
         <a href="#frc-6998" data-preview="assets/media/frc-field-6998.jpg" data-i18n="nav.frc">03 · FRC 6998</a>
@@ -90,7 +93,7 @@
     <section id="top" class="hero" data-section-key="sec.s00" data-dot="INTRO">
       <div class="hero-media">
         <img src="assets/media/rk60-hardware.jpg" alt="RK-60 12-DOF magnetic wall-climbing quadruped">
-        <video class="hero-video" muted loop playsinline preload="auto" poster="assets/videos/rk60-control-poster.jpg" aria-hidden="true" tabindex="-1" data-autoplay="hero">
+        <video class="hero-video" muted loop playsinline preload="none" poster="assets/videos/rk60-control-poster.jpg" aria-hidden="true" tabindex="-1" data-autoplay="hero">
           <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
         </video>
         <div class="hero-scrim" aria-hidden="true"></div>
@@ -151,8 +154,9 @@
             <h2 class="explode-mega" id="explodeWatermark">RK-60 <span data-i18n="rk60.expTitle">EXPLODED</span></h2>
           </div>
           <div class="explode-actions">
-            <button type="button" class="hud-btn" id="explodeReplayBtn" data-i18n="rk60.expBlast">⚡ Trigger Blast</button>
-            <button type="button" class="hud-btn" id="explodeResetCamBtn" data-i18n="tel.resetView">Reset</button>
+            <button type="button" class="hud-btn" id="explodeReplayBtn" data-i18n="rk60.expBlast" disabled>⚡ Trigger Blast</button>
+            <button type="button" class="hud-btn" id="explodeResetCamBtn" data-i18n="tel.resetView" disabled>Reset</button>
+            <button type="button" class="hud-btn" id="captureOpen" aria-haspopup="dialog" data-i18n="capture.open" hidden>Capture</button>
           </div>
         </div>
         <div class="explode-hud-bot">
@@ -169,6 +173,10 @@
             </div>
           </div>
           <span class="hud-hint" data-i18n="rk60.expHint">Scroll to detonate · Drag to orbit 3D</span>
+        </div>
+        <div class="explode-still">
+          <span data-i18n="rk60.still">Static CAD preview</span>
+          <a href="#shanghai-port" data-i18n="rk60.toGait">Explore the gait ↓</a>
         </div>
       </div>
     </section>
@@ -189,7 +197,7 @@
             <div class="stage-hud-top">
               <span class="hud-chip" id="rk60Phase">READY</span>
               <span class="hud-chip" id="rk60Time">0.00s</span>
-              <span class="hud-chip hud-ok" id="rk60Interlock">4/4 MAGNETS LOCKED</span>
+              <span class="hud-chip hud-ok" id="rk60Interlock">GAIT PLAYBACK</span>
             </div>
             <div class="stage-hud-bottom">
               <span class="hud-hint" data-i18n="rk60.keyHint">Drag orbit · Keys W/A/S/D/Q/E</span>
@@ -217,7 +225,7 @@
             <div class="dock-group">
               <span class="dock-label" data-i18n="rk60.playLabel">TIMELINE</span>
               <div class="dock-row">
-                <button class="ctrl-btn" id="rk60PlayBtn" type="button">Pause</button>
+                <button class="ctrl-btn" id="rk60PlayBtn" type="button">Play</button>
                 <button class="ctrl-btn" id="rk60SpeedBtn" type="button">1×</button>
               </div>
               <input type="range" id="rk60Scrub" class="ctrl-range" min="0" max="100" step="0.5" value="0" aria-label="Scrub RK-60 gait cycle">
@@ -226,10 +234,11 @@
             <div class="dock-group">
               <span class="dock-label" data-i18n="rk60.surfaceLabel">SURFACE</span>
               <button class="ctrl-btn ctrl-btn-wide" id="rk60WallToggle" type="button" data-i18n="rk60.wall0">0° Flat Floor → 90° Wall</button>
+              <p class="joint-chart-note" data-i18n="rk60.surfaceNote">Kinematic view · wall trials in progress</p>
             </div>
 
             <div class="dock-group">
-              <span class="dock-label" data-i18n="rk60.magLabel">MAGNET INTERLOCK</span>
+              <span class="dock-label" data-i18n="rk60.magLabel">PLANNED SUPPORT</span>
               <div class="mag-grid">
                 <div class="mag-pill mag-on" data-leg="FL"><span class="mag-dot"></span>FL · CH1</div>
                 <div class="mag-pill mag-on" data-leg="FR"><span class="mag-dot"></span>FR · CH2</div>
@@ -241,14 +250,14 @@
             <div class="dock-group">
               <span class="dock-label" data-i18n="rk60.jointChartLabel">JOINT ANGLE TRACE · 12 DOF</span>
               <div class="joint-chart-box">
-                <canvas id="rk60JointChart" aria-label="Live 12-joint angle traces with a playhead synced to the 3D gait"></canvas>
+                <canvas id="rk60JointChart" aria-label="12-joint angle traces synchronized to gait playback"></canvas>
                 <div class="joint-chart-legend" id="rk60JointLegend"></div>
-                <p class="joint-chart-note" data-i18n="rk60.jointChartNote">Verified gait trajectories · playhead follows the 3D twin</p>
+                <p class="joint-chart-note" data-i18n="rk60.jointChartNote">Gait playback · synchronized to the 3D pose</p>
               </div>
             </div>
 
             <div class="dock-group">
-              <span class="dock-label" data-i18n="rk60.telemLabel">12-JOINT TELEMETRY (°)</span>
+              <span class="dock-label" data-i18n="rk60.telemLabel">12-JOINT ANGLES (°)</span>
               <div class="telemetry-box" id="rk60Telemetry"></div>
             </div>
           </div>
@@ -276,7 +285,7 @@
                     <span class="spec-num">01</span>
                     <div>
                       <h3 class="hotspot-title" data-i18n="rk60.hs1t">12× RealMan WHJ60 Drives</h3>
-                      <p class="hotspot-detail" data-i18n="rk60.hs1d">3-DOF/leg · 23.0 V bus · 30/60/60 N·m · 12/12 online @ 27–35 °C, 0 errors.</p>
+                      <p class="hotspot-detail" data-i18n="rk60.hs1d">3-DOF/leg · 23.0 V bus · 30/60/60 N·m · Bench readback 27–35 °C, 0 errors.</p>
                     </div>
                   </li>
                   <li>
@@ -308,16 +317,16 @@
 
           <!-- Slide 1: 12-DOF Control Video -->
           <div class="fs-slide" data-slide="1">
-            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/rk60-control-poster.jpg">
-              <source src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
+            <video controls muted loop playsinline preload="none" data-autoplay="slide" poster="assets/videos/rk60-control-poster.jpg">
+              <source data-src="assets/videos/rk60-control-demo.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="rk60.c1">Real 14.5 s 12-DOF synchronized 90° swing at 50 Hz SocketCAN FD.</div>
           </div>
 
           <!-- Slide 2: Imitation Learning Deploy Video -->
           <div class="fs-slide" data-slide="2">
-            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/rk60-il-poster.jpg">
-              <source src="assets/videos/rk60-il-deploy.mp4" type="video/mp4">
+            <video controls muted loop playsinline preload="none" data-autoplay="slide" poster="assets/videos/rk60-il-poster.jpg">
+              <source data-src="assets/videos/rk60-il-deploy.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="rk60.c2">PyTorch obstacle-clearing foot placement: BC-MLP vs DAgger vs ACT-Lite.</div>
           </div>
@@ -341,9 +350,9 @@
               alt="RK-60 3-policy OOD comparison panels"
               data-lightbox
               data-i18n-caption="rk60.c4"
-              data-caption="15 mm OOD perturbation rollout: ACT-Lite holds 0% collision &amp; 1.64 mm error."
+              data-caption="ACT-Lite at 15 mm perturbation · 1.64 mm error in this rollout, 2.54 mm mean across the evaluation."
               loading="lazy">
-            <div class="fs-caption-bar" data-i18n="rk60.c4">15 mm OOD perturbation rollout: ACT-Lite holds 0% collision &amp; 1.64 mm error.</div>
+            <div class="fs-caption-bar" data-i18n="rk60.c4">ACT-Lite at 15 mm perturbation · 1.64 mm error in this rollout, 2.54 mm mean across the evaluation.</div>
           </div>
 
           <!-- Slide 5: CAN-FD & Modbus Architecture SVG -->
@@ -498,16 +507,16 @@
               <span class="meta-lbl" data-i18n="rk60.m1l">23V Harmonic Drives</span>
             </div>
             <div class="meta-pair">
-              <strong class="meta-val" data-i18n="rk60.m2v">0.0565°</strong>
+              <strong class="meta-val" data-i18n="rk60.m2v">—</strong>
               <span class="meta-lbl" data-i18n="rk60.m2l">4-Leg Sync Diff</span>
             </div>
             <div class="meta-pair">
-              <strong class="meta-val" data-i18n="rk60.m3v">40 ms</strong>
+              <strong class="meta-val" data-i18n="rk60.m3v">—</strong>
               <span class="meta-lbl" data-i18n="rk60.m3l">Fault-Halt Latency</span>
             </div>
             <div class="meta-pair">
-              <strong class="meta-val" data-i18n="rk60.m4v">100% / 0%</strong>
-              <span class="meta-lbl" data-i18n="rk60.m4l">ACT-Lite Pass / Col</span>
+              <strong class="meta-val" data-i18n="rk60.m4v">—</strong>
+              <span class="meta-lbl" data-i18n="rk60.m4l">ACT-Lite · 0 mm · Pass / Collision</span>
             </div>
           </div>
           <button id="rk60BenchToggle" class="meta-action" type="button" aria-expanded="false" aria-controls="rk60BenchDrawer" data-i18n="rk60.benchBtn">Benchmarks &amp; OOD Data ↓</button>
@@ -541,6 +550,10 @@
           </div>
         </div>
       </div>
+      <a href="https://x.com/shinOsaska" class="build-log" target="_blank" rel="noopener noreferrer">
+        <span data-i18n="rk60.follow">Follow the RK-60 build on X</span>
+        <span>@shinOsaska ↗</span>
+      </a>
     </section>
 
     <!-- /02 TEL CENTRAL D -->
@@ -684,22 +697,22 @@
       <div class="filmstrip-showcase" data-showcase="tel">
         <div class="fs-stage">
           <div class="fs-slide active" data-slide="0">
-            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/tel-turret-poster.jpg">
-              <source src="assets/videos/tel-turret-demo.mp4" type="video/mp4">
+            <video controls muted loop playsinline preload="none" data-autoplay="slide" poster="assets/videos/tel-turret-poster.jpg">
+              <source data-src="assets/videos/tel-turret-demo.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="tel.c0">Live benchtop test of 360° yaw ring, feeder pusher &amp; flywheel.</div>
           </div>
 
           <div class="fs-slide" data-slide="1">
-            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/tel-pid-poster.jpg">
-              <source src="assets/videos/tel-pid-tracking.mp4" type="video/mp4">
+            <video controls muted loop playsinline preload="none" data-autoplay="slide" poster="assets/videos/tel-pid-poster.jpg">
+              <source data-src="assets/videos/tel-pid-tracking.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="tel.c1">Closed-loop PID human tracking on the 54.5 kg Mecanum chassis.</div>
           </div>
 
           <div class="fs-slide" data-slide="2">
-            <video controls muted loop playsinline preload="metadata" data-autoplay="slide" poster="assets/videos/tel-vision-poster.jpg">
-              <source src="assets/videos/tel-vision-follow.mp4" type="video/mp4">
+            <video controls muted loop playsinline preload="none" data-autoplay="slide" poster="assets/videos/tel-vision-poster.jpg">
+              <source data-src="assets/videos/tel-vision-follow.mp4" type="video/mp4">
             </video>
             <div class="fs-caption-bar" data-i18n="tel.c2">Split-screen robot motion + RPi 5 YOLOv11n live lock (22+ FPS).</div>
           </div>
@@ -1036,20 +1049,52 @@
         <h2 class="contact-mega" data-i18n="contact.title">LET'S BUILD.</h2>
         <p class="contact-sub" data-i18n="contact.sub">Robotics, VLA research &amp; ambitious hardware side quests. Direct messages welcome.</p>
         <div class="contact-links">
+          <a href="https://x.com/shinOsaska" class="contact-link contact-x" target="_blank" rel="noopener noreferrer">X · @shinOsaska <span>↗</span></a>
           <a href="https://github.com/EcolOsas" class="contact-link" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
           <a href="mailto:ecolvntw@gmail.com" class="contact-link">Email <span>↗</span></a>
         </div>
-        <p class="contact-note" data-i18n="contact.note">GitHub &amp; Email live · Collaboration inquiries welcome.</p>
+        <p class="contact-note" data-i18n="contact.note">Follow my experiments on X or email me about a collaboration.</p>
       </div>
 
       <footer class="site-footer">
         <span>白龍王 · Fudan University · Shanghai</span>
-        <span data-i18n="contact.footerNote">Real hardware media &amp; telemetry · Neurostim v2 is a CAD concept · VEPM wall trials in progress.</span>
+        <span data-i18n="contact.footerNote">Hardware footage and gait playback · Neurostim v2 is a CAD concept · VEPM wall trials in progress.</span>
         <a href="#top" data-i18n="contact.top">BACK TO TOP ↑</a>
       </footer>
     </section>
 
   </main>
+
+  <dialog id="captureDialog" aria-labelledby="captureTitle">
+    <div class="capture-row">
+      <h2 id="captureTitle" data-i18n="capture.title">RK-60 / Reel capture</h2>
+      <button class="hud-btn" type="button" id="captureClose" data-i18n="capture.close">Close</button>
+    </div>
+    <div class="capture-frame">
+      <canvas id="captureCanvas" width="1" height="1" aria-labelledby="captureTitle"></canvas>
+    </div>
+    <div class="capture-console">
+      <label>
+        <span class="sr-chapter" data-i18n="capture.position">Reel position</span>
+        <input id="captureScrub" type="range" min="0" max="1000" value="0">
+      </label>
+      <div class="capture-row">
+        <label>
+          <span class="sr-chapter" data-i18n="capture.ratio">Aspect ratio</span>
+          <select id="captureRatio" class="hud-btn">
+            <option value="landscape">16:9</option>
+            <option value="portrait">9:16</option>
+            <option value="square">1:1</option>
+          </select>
+        </label>
+        <span id="captureResolution"></span>
+        <button class="hud-btn" id="capturePlay" type="button" data-i18n="capture.preview">Preview</button>
+        <button class="hud-btn active" id="captureRecord" type="button" data-i18n="capture.record">Record reel</button>
+        <a class="hud-btn" id="captureDownload" data-i18n="capture.download" hidden>Save clip</a>
+      </div>
+      <p role="status" id="captureStatus"></p>
+    </div>
+  </dialog>
 
   <!-- GLOBAL LIGHTBOX MODAL -->
   <div class="lightbox" id="mediaLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Full-resolution media viewer">

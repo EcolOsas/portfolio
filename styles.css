@@ -1,7 +1,7 @@
 /* ==========================================================================
    BLADE RUNNER 2049 NEO-NOIR × PRECISION ROBOTICS ATELIER
    Anamorphic atmospheric cinema fused with interactive hardware labs.
-   Zero external CDNs or web fonts — 100% offline & China-ready.
+   Local media and system fonts. The optional analytics script is external.
    ========================================================================== */
 
 :root {
@@ -131,7 +131,7 @@ main {
   background: #000000;
   z-index: 190;
   pointer-events: none;
-  transition: height 1.3s cubic-bezier(0.7, 0, 0.2, 1);
+  animation: letterbox-open 1.3s cubic-bezier(0.7, 0, 0.2, 1) 220ms backwards;
 }
 
 .lb-top {
@@ -142,8 +142,9 @@ main {
   bottom: 0;
 }
 
-body.intro .lb-bar {
-  height: 50vh;
+@keyframes letterbox-open {
+  from { height: 50vh; }
+  to { height: 3.4vh; }
 }
 
 /* Top Anamorphic Progress Laser */
@@ -570,6 +571,7 @@ code {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
+  transition: opacity 0.3s ease;
 }
 
 .nav-overlay-top {
@@ -1085,19 +1087,40 @@ code {
   pointer-events: none;
 }
 
-.explode-fallback {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 80px 24px;
-  z-index: 1;
+.explode-still { display: none; }
+.explode-runway.is-static { height: auto; }
+.is-static .explode-sticky {
+  height: clamp(460px, 90svh, 900px);
+  position: relative;
 }
+.is-static :is(#explodeGl, #explodeTrails, .explode-actions, .explode-hud-bot) {
+  display: none;
+}
+.is-static .explode-sticky::before {
+  content: '';
+  position: absolute;
+  inset: clamp(180px, 24svh, 224px) 12px 90px;
+  background: url('assets/media/rk60-fallback.jpg') center / contain no-repeat;
+}
+.is-static .explode-still {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  position: absolute;
+  inset: auto 12px 50px;
+  font: 12px var(--mono);
+  color: var(--ink-soft);
+}
+.explode-still a, .build-log span:last-child { color: var(--gold); }
+.explode-actions [disabled] { cursor: wait; opacity: 0.7; }
+.explode-actions .hud-btn { min-height: 36px; }
+#captureOpen { color: var(--teal); }
+#captureOpen::before { content: '◉ '; }
 
 .explode-hud-top {
   position: absolute;
-  top: calc(3.4vh + 62px);
+  top: max(100px, calc(3.4vh + 76px));
   left: clamp(16px, 4vw, 48px);
   right: clamp(16px, 4vw, 48px);
   z-index: 5;
@@ -1208,6 +1231,7 @@ code {
    ========================================================================== */
 
 .chapter-band {
+  scroll-margin-top: max(0px, calc(100px - 7vw));
   max-width: 1440px;
   margin: 0 auto;
   padding: clamp(56px, 7vw, 104px) clamp(16px, 3.5vw, 44px);
@@ -3176,6 +3200,22 @@ code {
   margin-bottom: 16px;
 }
 
+.contact-link.contact-x { text-transform: none; }
+.build-log {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line-strong);
+  font: 12px/1.5 var(--mono);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.build-log:hover span:last-child { color: var(--teal); }
+
 .contact-link {
   display: inline-flex;
   align-items: center;
@@ -3237,6 +3277,53 @@ code {
 
 .site-footer a:hover {
   color: var(--gold);
+}
+
+/* The capture canvas alone is encoded. Keep controls outside its pixels. */
+html.reel-capture { overflow: hidden; }
+html.reel-capture :is(.fx-grain, .br-marquee-track) { animation-play-state: paused; }
+#captureDialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: clamp(10px, 2.5vmin, 28px);
+  border: 0;
+  background: #080b0e;
+  color: var(--ink);
+  font: 12px/1.5 var(--mono);
+}
+#captureDialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(105px, 1fr) auto;
+  gap: 12px;
+}
+.capture-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#captureTitle { font: 500 clamp(18px, 2.5vw, 30px)/1.2 var(--serif); }
+#captureClose, #capturePlay { margin-left: auto; }
+.capture-frame { position: relative; min-width: 0; }
+#captureCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.capture-console { width: min(100%, 820px); margin: auto; }
+#captureDialog .hud-btn { min-height: 38px; font-size: 11px; }
+#captureDialog :disabled { opacity: .55; cursor: default; }
+#captureScrub { display: block; width: 100%; accent-color: var(--gold); margin-bottom: 12px; }
+#captureResolution, #captureStatus { color: var(--ink-soft); }
+#captureStatus { margin-top: 8px; font-size: 11px; }
+#captureDownload { color: var(--teal); text-decoration: none; }
+@media (max-width: 560px) {
+  #captureResolution { display: none; }
+  #captureDialog .hud-btn { padding-inline: 7px; letter-spacing: .04em; }
 }
 
 /* Sharp Architectural Lightbox */
@@ -3399,18 +3486,23 @@ code {
 }
 
 @media (max-width: 820px) {
+  .fs-stage:has(.active .hotspot-slide-wrap) { height: auto; }
+  .fs-slide.active:has(.hotspot-slide-wrap) { position: relative; }
+
   .hotspot-slide-wrap {
     flex-direction: column;
     gap: 10px;
-    padding: 4px 4px 28px;
+    height: auto;
+    padding: 4px;
   }
 
   .hotspot-stage {
-    height: auto;
-    max-height: 60%;
+    height: clamp(216px, 35svh, 380px);
+    flex: none;
     width: 100%;
-    aspect-ratio: 4 / 3;
   }
+  .hotspot-stage img[data-lightbox] { width: 100%; height: 100%; }
+  .spec-list { max-height: none; }
 
   #rk60HotspotCard,
   .hotspot-card {
@@ -3433,7 +3525,7 @@ code {
 
 @media (max-width: 760px) {
   .explode-hud-top {
-    top: 64px;
+    top: 92px;
   }
 
   .explode-hud-bot {
@@ -3476,10 +3568,7 @@ code {
 }
 
 @media (max-width: 640px) {
-  .lb-bar,
-  body.intro .lb-bar {
-    height: 0;
-  }
+  .lb-bar { max-height: 0; }
 
 
   .top-chrome {
@@ -3582,6 +3671,7 @@ code {
   }
 
   .chapter-band {
+    scroll-margin-top: 42px;
     padding: 48px 14px;
   }
 
@@ -3727,6 +3817,7 @@ code {
     display: none !important;
   }
 
+  .lb-bar,
   .fx-grain,
   .br-marquee-track {
     animation: none !important;
@@ -3775,7 +3866,7 @@ code {
 /* One site-wide progress indicator, with a chapter link in each segment. */
 .chapter-strip{position:fixed;z-index:195;inset:0 0 auto;display:flex;justify-content:center;background:#0d1116ed;border-bottom:1px solid #526063}
 .chapter-strip:after{content:"";position:absolute;bottom:-1px;left:0;height:2px;width:var(--read,0%);background:linear-gradient(90deg,var(--ember),var(--gold),var(--teal));pointer-events:none}
-.chapter-strip a{flex:0 1 130px;min-width:0;text-align:center;padding:5px 2px 6px;text-decoration:none;color:#acb5b3;font:600 10px/1.25 var(--mono);letter-spacing:.07em}
+.chapter-strip a{flex:0 1 130px;min-width:0;text-align:center;padding:5px 2px 6px;text-decoration:none;color:#acb5b3;font:600 10px/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase}
 .chapter-strip a:hover,.chapter-strip a.on,.chapter-strip a:focus-visible{color:#ffe2ae;background:#282520}
 .arcade-card{margin:26px 0 40px;border:1px solid #586160;background:#111b20;color:#fff3dc;overflow:hidden;scroll-margin-top:75px}
 .arcade-card>header,.arcade-card>footer{padding:clamp(14px,2.4vw,28px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
@@ -3795,7 +3886,24 @@ code {
 .power-zone{left:64%;width:12%;background:#ffd78288;border-inline:2px solid #ffdc85}
 @media(max-width:650px){.chapter-strip a{font-size:8px;padding:7px 1px;letter-spacing:0}.arcade-card>footer{align-items:stretch}.arcade-actions{gap:7px}.arcade-actions button{min-width:36px}.putt-controls{width:100%}.power-group{flex:1}.arcade-card header strong{font-size:12px}}
 .top-chrome{top:max(25px,3.4vh)}
-@media(max-width:650px){.chapter-strip a{font-size:8px;white-space:nowrap}.top-chrome{top:26px}}
+@media(max-width:650px){
+  .chapter-strip a{font-size:10px;white-space:nowrap;flex:1 1 auto;letter-spacing:0;padding:9px 2px}
+  .chapter-strip a span{display:block;overflow:hidden;text-overflow:ellipsis}
+  .top-chrome{top:31px}
+}
+@media(max-width:425px){
+  .chapter-strip a{font-size:clamp(8px,2.33vw,10px)}
+  :lang(zh-Hant) .chapter-strip a{font-size:11px}
+  .explode-actions { gap: 5px; }
+  .explode-actions .hud-btn { padding-inline: 7px; letter-spacing: .05em; }
+}
+@media(max-height:520px) and (orientation:landscape){
+  .explode-hud-top{top:82px}
+  .explode-hud-top .chapter-kicker,.explode-hud-bot .hud-hint,.explode-marks { display: none }
+  .explode-mega { font-size: 24px }
+  .explode-hud-bot { bottom: 22px; grid-template-columns: auto 1fr }
+  .explode-phase { font-size: 9px }
+}
 
 body.arcade-visible .fx-vig{opacity:.22}
 body.arcade-visible .fx-scan{opacity:.08}
@@ -3826,6 +3934,7 @@ button.golf-period:focus-visible{outline:1px solid var(--gold);outline-offset:2p
 
 #life{scroll-margin-top:90px}
 button.golf-period{width:.43em;height:.52em;min-width:32px}
+#puttToggle[hidden], .arcade-card[hidden], a[hidden]{display:none}
 button.golf-period>span[aria-hidden]{font-size:0}
 button.golf-period:after{content:"";position:absolute;bottom:.035em;left:.055em;width:.165em;height:.165em;min-width:14px;min-height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:radial-gradient(circle at 33% 27%,rgba(255,255,255,.98) 0 20%,transparent 24%),radial-gradient(circle,rgba(105,122,118,.34) 0 .8px,transparent 1.3px) 0 0 / 3.6px 3.6px,radial-gradient(circle at 36% 30%,#ffffff 0%,#f1f5f3 52%,#b7c4c1 100%);box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 9px rgba(255,255,255,.3)}
 button.golf-period:hover:after,button.golf-period:focus-visible:after,button.golf-period[aria-expanded=true]:after{box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 14px rgba(255,255,255,.65)}

@@ -1,10 +1,10 @@
 # Robotics portfolio · project context
 
-**Audit snapshot · 13 December 2026** · Local `main` at `299faa0` · [Public site](https://whitedragonhho.xyz/) · [Repository](https://github.com/EcolOsas/portfolio)
+**Local implementation · base `9ebbc73`** · Original audit at `299faa0` · [Public site](https://whitedragonhho.xyz/) · [Repository](https://github.com/EcolOsas/portfolio)
 
 This is a bilingual engineering portfolio for a Fudan CS master's student working across robotics, embodied AI, manipulation and physical hardware. Its strongest sequence is a real RK-60 prototype, an exploded CAD assembly, then an interactive explanation of how the legs move. Preserve the connection between those views and make the source of each claim clear.
 
-This document describes the audited code. Recommendations below are proposals. No runtime fixes or deployment were part of this audit.
+This describes the local implementation after the initial audit. The performance baseline is historical. Production requires separate verification after an approved deployment.
 
 ## Start here
 
@@ -14,7 +14,7 @@ Serve the repository root over HTTP. Native module imports and relative data req
 python -m http.server 4318 --bind 127.0.0.1
 ```
 
-There is no package install, build step, framework, router, backend or checked-in test runner. The page uses system font stacks, browser APIs, local media and native ES modules. One external dependency is an asynchronous jsDelivr script for `@tencent-ai/workbuddy-analytics@latest` in `index.html`. The renderer works without it. Review whether to keep it and pin a reviewed version if retained. The CSS header's claim of complete CDN independence is stale.
+There is no package install, build step, framework, router, backend or checked-in test runner. The page uses system font stacks, browser APIs, local media and native ES modules. One external dependency is an asynchronous jsDelivr script for `@tencent-ai/workbuddy-analytics@latest` in `index.html`. The renderer works without it. Review whether to keep it and pin a reviewed version if retained.
 
 ## Source map
 
@@ -24,34 +24,36 @@ There is no package install, build step, framework, router, backend or checked-i
 | [styles.css](styles.css) | Tokens, layout, atmosphere, adaptive breakpoints, motion preferences, studies and arcade overrides. Later rules override earlier chrome and game styling. |
 | [script.js](script.js) | Entry point, language and menu controls, chapter state, tabs, media, drawer, gallery, filters, lightbox, pointer effects and lab startup |
 | [js/i18n.js](js/i18n.js) | English and Traditional Chinese dictionaries, stored preference, translated DOM attributes and language event |
-| [js/atmo-fx.js](js/atmo-fx.js) | Letterbox reveal, Shanghai clock, reticle, procedural skyline, lighting, rain and fog |
+| [js/atmo-fx.js](js/atmo-fx.js) | Shanghai clock, reticle, procedural skyline, lighting, rain and fog |
 | [js/rk60-explode.js](js/rk60-explode.js) | WebGL 2 shaders, geometry loading, instancing, camera, scroll mapping, replay, trail canvas and fallback |
+| [js/reel-capture.js](js/reel-capture.js) | Preview dialog, frame-by-frame WebCodecs encoding, cancellation and local download |
+| [js/reel-mp4.js](js/reel-mp4.js) | Packages the fixed frame rate H.264 Baseline stream into a silent, single-track MP4 |
 | [js/engine3d.js](js/engine3d.js) | Vector and matrix math, perspective orbit camera, projection, shading, depth-sorted Canvas 2D primitives and grid |
 | [js/rk60-twin.js](js/rk60-twin.js) | Gait sampling, forward kinematics, simplified geometry, HUD, playback and benchmark HTML with injected styles |
 | [js/joint-chart.js](js/joint-chart.js) | Cached trace plot and live playhead for the current gait sample |
 | [js/tel-lab.js](js/tel-lab.js) | Central D mesh inspection and a separate illustrative simulation tab |
 | [js/render-loop.js](js/render-loop.js) | Per-view animation gates using intersection and document visibility, with an optional frame cap |
 | [js/autoplay.js](js/autoplay.js) | Video playback policy, active slide tracking, manual pause and hero reveal |
-| [js/chapter-studies.js](js/chapter-studies.js) | Eggshell path illustration, chassis image comparison and arcade initialization |
+| [js/chapter-studies.js](js/chapter-studies.js) | Eggshell path illustration, chassis image comparison |
 | [js/portfolio-arcade.js](js/portfolio-arcade.js) | Nine-ring game, hidden putting game, keyboard and pointer input, game visibility effects |
 | [data/](data/) | Five runtime files for the exploded assembly, trajectories, benchmarks and small CAD meshes |
-| [assets/](assets/) | Dragon favicon, four legacy PNGs, 22 files in `media/` and five MP4/poster pairs in `videos/` |
+| [assets/](assets/) | Dragon favicon, four legacy PNGs, 24 files in `media/` and five MP4/poster pairs in `videos/` |
 | [README.md](README.md), [.gitignore](.gitignore) | Earlier design and provenance notes, local editor and preview exclusions |
 
-The README predates the games, chapter studies and current top navigation strip. The hardware slide now uses a static spec list. Legacy names such as `hotspot` and `brDots` remain in use.
+The hardware slide now uses a static spec list. Legacy names such as `hotspot` and `brDots` remain in use.
 
 ## Runtime and interaction contracts
 
-1. The browser parses the chapter markup and loads `script.js` as a module. Static imports resolve before `bootstrap()`. A failed import can prevent the entire bootstrap.
-2. Bootstrap initializes translations, navigation, studies, scroll state, workbenches, media controls and lightbox. It starts atmosphere, exploded CAD, RK-60 and Central D through parallel guarded initializers. These guards catch initialization errors after import. The exploded asset load has its own asynchronous error path.
-3. `data-section-key` controls the header label. `data-dot` generates eight links in `#brDots`. A passive scroll listener schedules a frame to update `--read`, the active link and `#hudReel` at a 35% viewport threshold. Strip clicks smooth-scroll without updating the hash. The hero reel explicitly pushes its hash.
+1. The browser parses the chapter markup and loads `script.js` as a module. Letterbox bars open using CSS alone. Failed JavaScript cannot leave the curtains closed.
+2. Bootstrap initializes translations, navigation, scroll state, workbenches, media controls and the lightbox. Atmosphere, exploded CAD, twin, Central D, studies and arcade use separate guarded dynamic imports. The exploded asset load has its own asynchronous error path.
+3. `data-section-key` controls the header label. `data-dot` generates eight links in `#brDots`. A passive scroll listener schedules a frame to update `--read`, the active link and `#hudReel` at a 35% viewport threshold. At document end the final chapter wins. Both the strip and hero reel update the hash.
 4. `portfolio_lang` in local storage selects `en` or `zh`. The root language becomes `en` or `zh-Hant`. Keep HTML defaults, both dictionaries, captions and dynamic controls synchronized. `portfolio:langchange` refreshes dependent UI. Both dictionaries cover the HTML translation keys checked in this snapshot.
-5. `workbench:tabchange` carries the workbench and tab names. `portfolio:slidechange` triggers playback reconciliation. Fine pointers can preview media on hover. Click and tap also select slides. Autoplay considers intersection, slide state, tab visibility, manual pause, motion preference and connection hints. Playback gating alone does not prevent video requests.
+5. `workbench:tabchange` carries the workbench and tab names. `portfolio:slidechange` triggers playback reconciliation. Fine pointers can preview media on hover. Click and tap also select slides. Autoplay considers intersection, slide state, tab visibility, manual pause, motion preference and connection hints. Filmstrip MP4 URLs stay in `data-src` until the active slide intersects the viewport. All videos start with `preload="none"`.
 
 | Anchor | Visitor experience |
 | --- | --- |
 | `#top` | Real bench footage over a still, identity, reel shortcut and split chapter menu |
-| `#rk60-explode` | Sticky exploded assembly, mouse orbit, replay, pause and reset |
+| `#rk60-explode` | Sticky exploded assembly, mouse orbit, replay, pause, reset and video export |
 | `#shanghai-port` | Kinematic playback, joint chart, hardware filmstrip, bus diagram and benchmark drawer |
 | `#tel-frisbee` | Chassis comparison, CAD workbench, simulation, `#ring-court` and project media |
 | `#frc-6998` | Draggable photo gallery with arrows and team history |
@@ -68,14 +70,24 @@ The manifest [rk60-exploded-meta.json](data/rk60-exploded-meta.json) pairs 69 me
 1. Fetch both assets together. Check gzip magic and decompress through `DecompressionStream`. The 1,732,224-byte file expands to 5,197,698 bytes. The contiguous definition ranges account for that entire buffer at six bytes per vertex.
 2. Decode normalized unsigned 16-bit XYZ positions using each definition's minimum and dimensions. There are 288,761 stored triangles and **995,336 triangle submissions per complete assembled draw** after instancing, before clipping or depth rejection.
 3. Group instances by definition, precompute path distances and keep transforms and pivot seeds static. Sample the timed paths on the CPU, then upload one 7,056-byte XYZ shift array per rendered frame. Each group has a vertex array object and one instanced draw, giving 69 calls per frame.
-4. The inline vertex shader reconstructs geometry, applies the instance transform, pivot rotation and displacement, then projects with an orthographic orbit basis. The fragment shader derives face normals from screen derivatives and combines part color, warm key, cyan fill, backlight, specular highlights, Fresnel rims and a filmic curve. No UV textures, normal maps, environment map or external shader files are used. A separate 2D canvas draws trails.
+4. The inline vertex shader reconstructs geometry, applies the instance transform, pivot rotation and displacement, then projects with an orthographic orbit basis. The fragment shader derives normals from screen derivatives. Six original color groups select illustrative surface finishes with distinct highlight widths, reflected studio panels, warm key light, cyan fill and a filmic curve. This is art direction. The source manifest does not identify alloys or real finishes. No UV textures, normal maps, environment map or external shader files are used. A separate 2D canvas draws trails.
 5. The sticky runway is 420vh, or 340vh at widths up to 640px. Progress comes from runway position divided by available scroll travel. The opening 5% holds the assembly, separation runs to about 66%, then the stylized burst takes over. Replay advances over a nominal 4.5 seconds and moves the document. Wheel, touch movement and navigation keys interrupt it. Mouse drag orbits while touch keeps vertical scrolling. The loop sleeps when settled.
+
+Unsupported WebGL 2, failed loads, invalid geometry ranges, missing gzip support and context loss use a short still with a link to the gait workbench. The renderer accepts already-decoded responses and checks the byte count and transforms before upload. Reload to retry after a lost context.
+
+### RK-60 video export
+
+Open **Capture** in the exploded view. Select 16:9 (1920 × 1080), 9:16 (1080 × 1920) or 1:1 (1080 × 1080). Scrub or preview, then select **Record reel**. Recording always begins assembled and keeps the orbit adjustment. Save the clip before changing aspect or closing. A hidden tab cancels encoding.
+
+The dialog reuses the existing WebGL context at export resolution. It composites the rendered model and trails into a separate opaque canvas, without page chrome, screen capture, microphone access or upload. `portfolio:capturechange` suspends atmosphere and media. Closing releases the encoder, download URL and preview surface, then restores the scroll camera and page resolution.
+
+The exporter requires a secure context (localhost or HTTPS) and WebCodecs AVC Baseline support. Other browsers can preview where the dialog is supported. Each 4.5-second clip has 135 explicitly timed frames at 30 fps. The encoder queue is bounded and the file is only offered after all frames arrive. Keep Baseline and decode order for the MP4 writer. Reordered frames, multiple tracks or a different codec require a different container implementation.
 
 ### Kinematic workbench and charts
 
 [rk60-gait.json](data/rk60-gait.json) contains six modes and 947 frames. Each frame stores time `t`, phase `p`, body pose `b`, 12 joint angles `q` in degrees and four support flags `s`. Leg order is FL, FR, RL, RR. Binary search selects adjacent samples. Body pose and angles interpolate linearly while phase and support flags come from the preceding sample.
 
-Z-X-X forward kinematics positions the legs. The Canvas 2D engine projects and depth-sorts simplified primitives. The side panel, support indicators and joint plot share the same sample. The chart caches static curves offscreen and redraws its playhead and markers. Gait selection, speeds, scrubbing and camera presets are local controls.
+Z-X-X forward kinematics positions the legs. The Canvas 2D engine projects and depth-sorts simplified primitives. The side panel, support indicators and joint plot share the same sample. The full workbench controls the playback clock. Independent intersection checks skip hidden 3D and chart draws. The chart caches static curves offscreen and redraws its playhead and markers. Paused views sleep after the camera settles. Gait selection, speeds, scrubbing and camera presets are local controls.
 
 **Evidence boundary.** The wall switch rotates the displayed motion. Support flags drive the lock display. Neither establishes physical adhesion, safety or a successful wall trial. The viewer reads bundled trajectories and has no live connection to a robot. The files do not establish that these frames are measured encoder logs. Keep the existing wall-trial qualification visible near the control. Keep the eggshell study labeled as illustrated and Neurostim labeled as a concept.
 
@@ -84,40 +96,31 @@ Z-X-X forward kinematics positions the legs. The Canvas 2D engine projects and d
 ### Other layers
 
 - [cad-meshes.json](data/cad-meshes.json) contains five indexed meshes including an RK-60 foot. Vertex and face counts and index bounds checked out. The inspector uses the software renderer for solid, wire and X-ray modes. Its companion simulation is separate from recorded media.
-- The atmosphere composites three cached skyline layers with procedural effects. CSS adds vignette, scanlines, SVG noise, letterbox and a marquee. The atmosphere stops continuous animation on hidden tabs and under reduced motion. The studies and games have their own drawing schedules.
+- The atmosphere composites three cached skyline layers with procedural effects. CSS adds vignette, scanlines, SVG noise, letterbox and a marquee. The atmosphere targets 30 fps on desktop and 24 fps below 768px. It stops continuous animation on hidden tabs and under reduced motion. The studies and games have their own drawing schedules.
 - Preserve the sized parent and absolutely positioned stage canvases. Sizing the bitmap from an unconstrained canvas can feed back into its own resize observer. DPR ceilings are 1.5 for atmosphere, 1.75 for the reel, 2 for the chart and studies, and 2.5 for the software 3D views. The shared gate sets a 30 fps cap when initialized below 768px. It does not cap the entire page.
 
 ## Deployment, discovery and identity
 
-The initial working tree was clean. Local `main` was one commit ahead of the local `origin/main` reference at `371fc18`. The extra commit revises the golf ball. The public homepage returned HTTP 200 with GitHub hosting headers and a 600-second cache lifetime. The HTML matched local HTML after line-ending normalization. Public CSS and arcade JS matched `371fc18`, differing from local HEAD. There is no tracked CNAME, deploy workflow or hosting configuration. GitHub Pages is the likely host. The publishing branch and domain settings were not independently confirmed. **Do not deploy without explicit approval.**
+[CNAME](CNAME) names `whitedragonhho.xyz`. Canonical, Open Graph and X URLs use this domain. The first-party [1200 × 630 preview](assets/media/rk60-social.jpg) shows the actual WebGL assembly and 白龍王 signature. The six-panel experiment figure remains in the filmstrip. [@shinOsaska](https://x.com/shinOsaska) is linked after RK-60 and in contact, with creator and site metadata. The existing public identity stays 白龍王 and 龍. An English alias is still an editorial decision.
 
-| Finding | Proposed change |
+The site is set up for GitHub Pages. No deployment workflow is tracked here. Verify the publishing branch, raw HTML and public preview image after an approved release. **Do not deploy without explicit approval.** Chapters share a document head. A future project-specific share page needs its own static head and correct asset paths.
+
+## Browser checks after the audit
+
+Local Chrome 158 ran against a temporary HTTP server. Mobile testing used touch emulation. Real phones, Safari and public social crawlers remain unverified.
+
+| Original issue | Local result |
 | --- | --- |
-| Local and public HTML point canonical and `og:url` at the old WorkBuddy share URL. Both social image URLs use that host too. | Set the page URLs to `https://whitedragonhho.xyz/`. Use absolute first-party image URLs with no share code. Verify the returned HTML and image after any approved release. |
-| The existing [1600 × 901 image](assets/media/rk60-hw2-deploy.jpg) is a six-panel experiment figure. Its OG alt describes a bench photograph. | Use a legible landscape hardware or assembled CAD frame with accurate OG and X alt text. Retain the detailed figure inside the project. |
-| Contact only links GitHub and email. No X attribution is present. | Link [@shinOsaska](https://x.com/shinOsaska) in contact and after the RK-60 sequence. Set `twitter:creator` and, if this is the site account, `twitter:site`. Update both contact translations. |
-| The page uses 白龍王 and 龍. Neither WhiteDragon nor Osas Zero appears as a display name in the audited runtime. | Proposed identity hierarchy pending owner choice — keep 白龍王 as the visual signature, add WhiteDragon as a searchable English name, and use account handles at the links. Add Osas Zero only if it is an intentional public alias. |
-| All chapters share one document head. Public robots.txt and sitemap.xml returned 404. | Prioritize a static RK-60 entry page with its own title, summary, image and canonical. Reuse the modules and resolve asset paths from the new URL. A hash can restore a view but cannot supply separate server HTML. Add a sitemap when there are multiple pages to discover. |
+| A failed arcade import left the intro closed | Blocking the arcade module still allowed navigation and the WebGL reel. Blocking the entry script also left the page visible. |
+| Hardware photo collapsed at 320–390px | The active hardware slide can grow around its photograph and spec list. Other slides retain their filmstrip layout. |
+| Chart froze after scrolling past the model | At 390 × 844 the chart and displayed joint values advanced while the model was above the viewport. |
+| Misleading CAD failure state | Missing WebGL or gzip support produced a short still with no active blast controls. |
+| Missing benchmark readings appeared as results | Summary values and charts read the data file and display unavailable fields explicitly. The 623-solid specification and 588 displayed instances still need source revision details before making any equivalence claim. |
+| Keyboard navigation and language | Tab stayed inside navigation and lightbox. Inactive slides are inert. The localized strip marks contact at page end and the header uses /06. |
+| Multiple MP4 requests at startup | Normal cold load requested the hero clip only. Reduced-motion cold load requested zero MP4 files. |
+| Dropped frames in real-time capture trials | Fixed-step MP4 export played back with 135 frames over 4.5 seconds in each of the three aspect ratios. |
 
-## Browser audit and repair order
-
-Local headless Chrome 158 ran against a temporary HTTP server with range support. The audit used desktop viewports and touch emulation including 390 × 844, with width checks down to 320px. The reel completed at 588/588. Language switching, gait selection, wall view, filmstrip playback handoff, all benchmark tabs, noise slider, workbench switching, gallery arrows, eggshell playback, filters and putting responded. All 32 image assets decoded, the five unique videos returned dimensions and durations, and the HTML checks found no duplicate IDs or broken internal anchor targets.
-
-### First fixes
-
-1. **Keep the first paint visible.** Blocking only `js/portfolio-arcade.js` prevented module startup. At 1280 × 800 each intro bar remained 400px tall, covering the content. Default to a visible document and opt into the curtain only after a working reveal is scheduled. Isolate optional studies from core navigation.
-2. **Give mobile hardware a real image area.** At 390 × 844 the first hardware photo measured 20 × 26 CSS pixels. At 320 × 844 it collapsed to zero. The column layout squeezes the image between the fixed filmstrip height and the nonshrinking spec card. Put the specs below the image stage or let the active hardware layout grow. Verify both languages and shorter screens.
-3. **Keep the timeline usable on phones.** With the chart centered and the 3D stage above the viewport, time and joint values froze despite active playback. Observe the full workbench or the union of stage and chart visibility. Update the visible chart independently of expensive hidden 3D draws.
-4. **Fail clearly.** Disabling WebGL 2 showed a still, yet retained the long runway, 0% readout and enabled replay controls. Without `DecompressionStream`, gzip bytes were treated as positions and produced corrupt geometry. Validate decoded length against the manifest before upload. Use a short, labeled fallback with a path to the workbench. Handle context restoration or offer retry.
-5. **Protect evidence quality.** Some benchmark fields default to plausible numbers when absent. The online count uses total motors as both numerator and denominator. Validate fields, display unavailable values explicitly and derive badges from data. Explain the scope or revisions behind the 623-solid spec and the 588-instance viewer before drawing equivalence.
-
-### Navigation and accessibility
-
-- Keyboard focus escaped both dialogs. Eleven inactive slide images retained a nonnegative tab index. Contain focus while dialogs are open, restore it on close and make inactive slides inert. Verify keyboard access to media and alternate navigation.
-- The top strip stays English in Traditional Chinese. Contact uses /06 in the menu and /05 in the header. At 390 × 844 the last scroll position still selected PLAY. Use one translated chapter list and select the last item at document end.
-- Fixed controls overlap small chapter kickers on phones. Reserve space below the strip, enlarge the 8px labels and improve contrast on the bottom HUD. The CAD turntable and explicit smooth-scroll calls also merit reduced-motion checks.
-
-## Performance and memory baseline
+## Original audit performance and memory baseline · `299faa0`
 
 These are development observations from one machine. They do not establish production Core Web Vitals, total GPU allocation, battery cost or a leak.
 

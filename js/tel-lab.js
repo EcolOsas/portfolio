@@ -196,7 +196,7 @@ async function initCadInspector() {
 
     const now = performance.now();
     // Gentle idle turntable rotation; pauses immediately while dragging
-    if (!cam.isDragging && now - cam.lastInteractMs > 1800 && isVisible) {
+    if (!renderGate.isStatic() && !cam.isDragging && now - cam.lastInteractMs > 1800 && isVisible) {
       spinAngle += dt * 0.34;
     }
 
